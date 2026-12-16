@@ -9,6 +9,7 @@ import {
 import { downloadCsvExport } from '../src/api/exports';
 import { fetchAdminProduct, type AdminProduct } from '../src/api/product';
 import App from '../src/app';
+import * as dsForecast from '../src/lib/ds-forecast';
 
 const session = vi.hoisted(
   () =>
@@ -208,6 +209,125 @@ describe('DashboardPage (Phase 7 KPI & CSV hub)', () => {
     expect(
       screen.getByRole('link', { name: /Catat Ikan Mati/i }),
     ).toHaveAttribute('href', '/dashboard/inventory?action=kematian');
+  });
+
+  it('renders Analisis & Perkiraan external menu in sidebar and mobile bottom nav with divider and primary styling', async () => {
+    openDashboard();
+
+    await screen.findByRole('heading', { name: 'Ringkasan usaha' });
+
+    const desktopNav = screen.getByRole('navigation', { name: 'Menu admin' });
+    expect(within(desktopNav).getByRole('separator')).toBeInTheDocument();
+
+    const sidebarLink = within(desktopNav).getByRole('link', {
+      name: /Analisis & Perkiraan/i,
+    });
+    expect(sidebarLink).toHaveAttribute(
+      'href',
+      'https://dasbor-gurami-mang-ujang.streamlit.app/',
+    );
+    expect(sidebarLink).toHaveAttribute('target', '_blank');
+    expect(sidebarLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(sidebarLink).toHaveClass('text-primary');
+
+    const mobileNav = screen.getByRole('navigation', {
+      name: 'Navigasi bawah admin',
+    });
+    const mobileLink = within(mobileNav).getByRole('link', {
+      name: /Analisis/i,
+    });
+    expect(mobileLink).toHaveAttribute(
+      'href',
+      'https://dasbor-gurami-mang-ujang.streamlit.app/',
+    );
+    expect(mobileLink).toHaveAttribute('target', '_blank');
+    expect(mobileLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(mobileLink).toHaveClass('text-primary');
+  });
+
+  it('renders the Analisis & perkiraan stok card from prediksi_stok_web.json with DS dashboard links', async () => {
+    openDashboard();
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Analisis & perkiraan stok',
+    });
+    const forecastCard = heading.closest('[data-slot="card"]');
+    expect(forecastCard).not.toBeNull();
+    const card = within(forecastCard as HTMLElement);
+
+    expect(card.getByText('Hasil model')).toBeInTheDocument();
+    expect(card.getByText('Data contoh s.d. 23 Des 2026')).toBeInTheDocument();
+    expect(
+      card.getByText(/Stok diperkirakan habis sekitar 8 Jan 2027/i),
+    ).toBeInTheDocument();
+    expect(card.getByText(/44 ekor \(7,7 kg\)/i)).toBeInTheDocument();
+    expect(
+      card.getByText(/siapkan panen sebelum 8 Jan\./i),
+    ).toBeInTheDocument();
+
+    expect(card.getByText('Stok per 23 Des 2026')).toBeInTheDocument();
+    expect(card.getByText('86 ekor')).toBeInTheDocument();
+    expect(card.getByText('setara 23,0 kg')).toBeInTheDocument();
+
+    expect(card.getByText('Perkiraan terjual 4 minggu')).toBeInTheDocument();
+    expect(card.getByText('130 ekor')).toBeInTheDocument();
+    expect(card.getByText(/±7 ekor · setara 30,7 kg/)).toBeInTheDocument();
+
+    expect(card.getByText('Stok habis sekitar')).toBeInTheDocument();
+    expect(card.getByText('8 Jan 2027')).toBeInTheDocument();
+    expect(card.getByText('16 hari setelah 23 Des')).toBeInTheDocument();
+
+    expect(card.getByText('Minggu 1 · 24–30 Des')).toBeInTheDocument();
+    expect(card.getByText('Sisa 48 ekor · Aman')).toBeInTheDocument();
+    expect(card.getByText('Minggu 2 · 31 Des–6 Jan')).toBeInTheDocument();
+    expect(card.getByText('Sisa 11 ekor · Menipis')).toBeInTheDocument();
+    expect(card.getByText('Minggu 3 · 7–13 Jan')).toBeInTheDocument();
+    expect(card.getByText('Kurang 17 ekor')).toBeInTheDocument();
+    expect(card.getByText('Minggu 4 · 14–20 Jan')).toBeInTheDocument();
+    expect(card.getByText('Kurang 44 ekor')).toBeInTheDocument();
+    expect(card.getByRole('status')).toHaveTextContent(
+      /Stok diperkirakan habis sekitar 8 Jan 2027/i,
+    );
+    expect(
+      card.getByText(/tidak mengikuti filter periode di web/i),
+    ).toBeInTheDocument();
+
+    const salesBookLink = card.getByRole('link', {
+      name: /Buku penjualan 2026/i,
+    });
+    expect(salesBookLink).toHaveAttribute(
+      'href',
+      'https://dasbor-gurami-mang-ujang.streamlit.app/',
+    );
+    expect(salesBookLink).toHaveAttribute('target', '_blank');
+
+    const monitorLink = card.getByRole('link', { name: /Pantau stok/i });
+    expect(monitorLink).toHaveAttribute(
+      'href',
+      'https://dasbor-gurami-mang-ujang.streamlit.app/pantau',
+    );
+    expect(monitorLink).toHaveAttribute('target', '_blank');
+
+    const detailLink = card.getByRole('link', { name: /Rincian perkiraan/i });
+    expect(detailLink).toHaveAttribute(
+      'href',
+      'https://dasbor-gurami-mang-ujang.streamlit.app/perkiraan',
+    );
+    expect(detailLink).toHaveAttribute('target', '_blank');
+  });
+
+  it('hides the stock forecast card when prediksi_stok_web.json is missing or unreadable', async () => {
+    const spy = vi.spyOn(dsForecast, 'loadStockForecast').mockReturnValue(null);
+    try {
+      openDashboard();
+      await screen.findByRole('heading', { name: 'Ringkasan usaha' });
+      expect(
+        screen.queryByRole('heading', { name: 'Analisis & perkiraan stok' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Hasil model')).not.toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('switches period presets, validates custom dates, and updates chart granularity heading', async () => {

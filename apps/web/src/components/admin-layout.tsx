@@ -8,9 +8,11 @@ import {
 } from 'react-router-dom';
 import {
   Download,
+  ExternalLink,
   Fish,
   KeyRound,
   LayoutDashboard,
+  LineChart,
   LoaderCircle,
   LogOut,
   PanelLeft,
@@ -39,6 +41,7 @@ import {
   type DashboardPeriodFilter,
 } from '@/hooks/use-admin-product';
 import { useCsvExport } from '@/hooks/use-csv-export';
+import { DS_DASHBOARD_BASE_URL } from '@/lib/ds-forecast';
 import { formatKg } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -225,6 +228,24 @@ export function AdminLayout() {
                   </NavLink>
                 );
               })}
+              <div className="my-1 border-t border-border" role="separator" />
+              <a
+                href={DS_DASHBOARD_BASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-medium text-primary transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <LineChart
+                  className="size-[18px] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="flex-1">Analisis &amp; Perkiraan</span>
+                <ExternalLink
+                  className="size-4 shrink-0 opacity-85"
+                  aria-hidden="true"
+                />
+                <span className="sr-only"> (buka di tab baru)</span>
+              </a>
             </nav>
 
             <div className="mt-auto flex flex-col gap-3 pt-6">
@@ -336,7 +357,7 @@ export function AdminLayout() {
             </Button>
             <nav
               aria-label="Navigasi bawah admin"
-              className="grid grid-cols-5 gap-1"
+              className="grid grid-cols-6 gap-1"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -355,10 +376,31 @@ export function AdminLayout() {
                     }
                   >
                     <Icon className="size-5 shrink-0" aria-hidden="true" />
-                    <span>{item.mobileLabel}</span>
+                    <span className="max-w-full truncate">
+                      {item.mobileLabel}
+                    </span>
                   </NavLink>
                 );
               })}
+              <a
+                href={DS_DASHBOARD_BASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-[var(--radius-control)] px-1 text-[10px] font-semibold text-primary transition-colors before:pointer-events-none before:absolute before:inset-y-2 before:-left-0.5 before:w-px before:bg-border hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <span className="relative inline-flex items-center justify-center">
+                  <LineChart className="size-5 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="absolute -top-1 -right-2 size-2.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="max-w-full truncate">Analisis</span>
+                <span className="sr-only">
+                  {' '}
+                  &amp; Perkiraan (buka di tab baru)
+                </span>
+              </a>
             </nav>
           </div>
         </div>

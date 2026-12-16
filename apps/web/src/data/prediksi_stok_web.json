@@ -1,0 +1,84 @@
+{
+  "versi_format": "1.0",
+  "sumber_data": "sintetis",
+  "label": {
+    "hasil": "Hasil model",
+    "data": "Data contoh s.d. 23 Des 2026"
+  },
+  "keterangan": "Perkiraan penjualan yang terlayani dari model Random Forest yang dilatih pada data contoh (sintetis), bukan data asli UMKM. Berlaku untuk data contoh sampai tanggal acuan; tidak mengikuti transaksi yang dicatat setelahnya dan tidak mengikuti filter periode di web.",
+  "model": {
+    "nama": "Random Forest permintaan 7/14/21/28 hari (kg dan ekor)",
+    "file": "models/model_permintaan_ikan.joblib",
+    "sha256": "d7ff374b017098846b0cd78a2d21bf281a395988bfb9c4599e17ba5a1b14c39d"
+  },
+  "tanggal_acuan": "2026-12-23",
+  "stok_acuan": {
+    "kg": 23.02,
+    "ekor": 86.0
+  },
+  "batas_menipis": {
+    "kg": 10.0,
+    "ekor": 39.0
+  },
+  "perkiraan_habis": {
+    "tanggal": "2027-01-08",
+    "hari_setelah_acuan": 16
+  },
+  "terjual_28_hari": {
+    "kg": 30.685,
+    "ekor": 129.504
+  },
+  "rata_meleset_28_hari": {
+    "kg": 2.156,
+    "ekor": 7.024,
+    "keterangan": "MAE model pada data uji (rata-rata meleset), bukan rentang keyakinan"
+  },
+  "kekurangan_28_hari": {
+    "kg": 7.665,
+    "ekor": 43.504
+  },
+  "per_minggu": [
+    {
+      "minggu": 1,
+      "mulai": "2026-12-24",
+      "selesai": "2026-12-30",
+      "terjual_kg": 9.833,
+      "terjual_ekor": 38.452,
+      "sisa_kg": 13.187,
+      "sisa_ekor": 47.548,
+      "status": "aman"
+    },
+    {
+      "minggu": 2,
+      "mulai": "2026-12-31",
+      "selesai": "2027-01-06",
+      "terjual_kg": 8.383,
+      "terjual_ekor": 36.554,
+      "sisa_kg": 4.804,
+      "sisa_ekor": 10.994,
+      "status": "menipis"
+    },
+    {
+      "minggu": 3,
+      "mulai": "2027-01-07",
+      "selesai": "2027-01-13",
+      "terjual_kg": 6.416,
+      "terjual_ekor": 28.168,
+      "sisa_kg": -1.613,
+      "sisa_ekor": -17.174,
+      "status": "kurang"
+    },
+    {
+      "minggu": 4,
+      "mulai": "2027-01-14",
+      "selesai": "2027-01-20",
+      "terjual_kg": 6.053,
+      "terjual_ekor": 26.33,
+      "sisa_kg": -7.665,
+      "sisa_ekor": -43.504,
+      "status": "kurang"
+    }
+  ],
+  "pembulatan": "Angka disimpan dengan 3 desimal. Untuk tampilan, bulatkan nilai mutlaknya: ekor tanpa desimal, kg 1 desimal; sisa negatif ditampilkan sebagai 'Kurang ...'. Terjual per minggu yang sudah dibulatkan bisa selisih 1 dari total 28 hari.",
+  "tautan_rincian": "https://dasbor-gurami-mang-ujang.streamlit.app/perkiraan"
+}

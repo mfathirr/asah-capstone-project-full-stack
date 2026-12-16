@@ -11,12 +11,14 @@ import {
   HarvestVsRestockCard,
   PickupMethodCard,
 } from '@/components/dashboard-charts';
+import { StockForecastCard } from '@/components/stock-forecast-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAdminProduct } from '@/hooks/use-admin-product';
+import { loadStockForecast } from '@/lib/ds-forecast';
 import {
   diffCalendarDaysInclusive,
   formatDateRangeLabel,
@@ -61,6 +63,7 @@ function computePeriodSubtitle(
 
 export function DashboardPage() {
   const { product, setDashboardPeriod } = useAdminProduct();
+  const stockForecast = useMemo(() => loadStockForecast(), []);
   const initialRange = useMemo(() => getJakartaDateRangePreset('7d'), []);
   const [todayYmd, setTodayYmd] = useState(() => getTodayJakartaYmd());
   const [activePreset, setActivePreset] = useState<DashboardPeriodKey>('7d');
@@ -456,6 +459,8 @@ export function DashboardPage() {
           </div>
         </>
       ) : null}
+
+      {stockForecast && <StockForecastCard forecast={stockForecast} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Button asChild className="w-full justify-center">
