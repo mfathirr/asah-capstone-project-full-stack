@@ -1,6 +1,8 @@
 import {
   DEFAULT_STOREFRONT_DESCRIPTION,
   DEFAULT_STOREFRONT_TITLE,
+  STOREFRONT_SERVICE_AREAS,
+  STOREFRONT_SERVICE_AREA_NOTE,
   buildStorefrontFaqs,
   buildStorefrontJsonLd,
   buildStorefrontSeoMetadata,
@@ -124,6 +126,18 @@ export function buildSitemapXml(
   ].join('\n');
 }
 
+function buildServiceAreaLines(): string[] {
+  return [
+    '## Area Layanan',
+    '',
+    `- ${STOREFRONT_SERVICE_AREA_NOTE}`,
+    ...STOREFRONT_SERVICE_AREAS.map(
+      (area) => `- ${area.title}: ${area.description}`,
+    ),
+    '',
+  ];
+}
+
 export function buildLlmsTxt(
   origin: string,
   product: PublicProduct | null,
@@ -139,6 +153,7 @@ export function buildLlmsTxt(
       '- Pemesanan: Kalkulator estimasi berat & pesan langsung via WhatsApp',
       '- Metode pengambilan: Ambil di Lokasi, COD (Bayar di Tempat), Diantar / Kurir',
       '',
+      ...buildServiceAreaLines(),
     ].join('\n');
   }
 
@@ -176,6 +191,7 @@ export function buildLlmsTxt(
     '- Metode Pengambilan: Ambil di Lokasi, COD (Bayar di Tempat), Diantar / Kurir',
     '- Catatan Penimbangan: Harga di website adalah estimasi; total akhir mengikuti berat aktual saat ikan ditimbang.',
     '',
+    ...buildServiceAreaLines(),
     '## Pertanyaan Umum (FAQ)',
     '',
     ...faqs.flatMap((faq) => [`### ${faq.question}`, faq.answer, '']),
@@ -211,6 +227,13 @@ function buildFallbackRootMarkup(product: PublicProduct): string {
         <h2>Area Pengambilan &amp; Pengiriman Lokal</h2>
         <p>Alamat: ${escapeHtml(product.alamat || 'Kabupaten Jombang, Jawa Timur')}</p>
         ${product.jam_operasional ? `<p>Jam operasional: ${escapeHtml(product.jam_operasional)}</p>` : ''}
+        <p>${escapeHtml(STOREFRONT_SERVICE_AREA_NOTE)}</p>
+        <ul>
+          ${STOREFRONT_SERVICE_AREAS.map(
+            (area) =>
+              `<li><strong>${escapeHtml(area.title)}</strong>: ${escapeHtml(area.description)}</li>`,
+          ).join('\n')}
+        </ul>
       </section>
       <section>
         <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>

@@ -77,6 +77,9 @@ export const STOREFRONT_SERVICE_AREAS: StorefrontServiceArea[] = [
   },
 ];
 
+export const STOREFRONT_SERVICE_AREA_NOTE =
+  'Layanan COD dan Diantar / Kurir hanya untuk wilayah Kabupaten Jombang dan sekitarnya. Pembeli dari luar area tersebut tetap dapat memilih Ambil di Lokasi.';
+
 export function normalizeOrigin(origin: string): string {
   return origin.replace(/\/+$/, '');
 }
@@ -256,6 +259,12 @@ export function buildStorefrontFaqs(
       answer: `Ya. Tersedia pilihan Ambil di Lokasi (${locationText}), COD (bayar tunai saat terima), dan Diantar / Kurir untuk area Jombang dan sekitarnya pada jam operasional ${hoursText}.`,
     },
     {
+      id: 'area-layanan',
+      question:
+        'Daerah mana saja yang dilayani untuk COD dan pengantaran gurame?',
+      answer: `Layanan COD dan Diantar / Kurir hanya untuk wilayah Kabupaten Jombang dan sekitarnya. Pembeli dari luar area tersebut tetap dapat datang Ambil di Lokasi (${locationText}) pada jam operasional ${hoursText}, atau menanyakan kemungkinan pengiriman lewat WhatsApp terlebih dahulu.`,
+    },
+    {
       id: 'pesanan-jumlah-besar',
       question:
         'Bagaimana jika kebutuhan saya melebihi stok siap jual di website?',
@@ -357,6 +366,7 @@ export function buildStorefrontJsonLd(
         areaServed: {
           '@type': 'AdministrativeArea',
           name: 'Kabupaten Jombang, Jawa Timur',
+          sameAs: 'https://id.wikipedia.org/wiki/Kabupaten_Jombang',
         },
         ...(openingHours ? { openingHours } : {}),
         ...(telephone
@@ -407,6 +417,11 @@ export function buildStorefrontJsonLd(
           seller: {
             '@id': businessId,
           },
+          areaServed: {
+            '@type': 'AdministrativeArea',
+            name: 'Kabupaten Jombang, Jawa Timur',
+          },
+          availableDeliveryMethod: 'https://schema.org/OnSitePickup',
         },
       },
       {

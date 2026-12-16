@@ -151,6 +151,13 @@ describe('SEO and GEO endpoints', () => {
     expect(response.text).toContain('Kabupaten Jombang, Jawa Timur');
     expect(response.text).toContain('https://wa.me/6281234567890');
     expect(response.text).toContain('## Pertanyaan Umum (FAQ)');
+    expect(response.text).toContain('## Area Layanan');
+    expect(response.text).toContain(
+      'hanya untuk wilayah Kabupaten Jombang dan sekitarnya',
+    );
+    expect(response.text).toContain(
+      '### Daerah mana saja yang dilayani untuk COD dan pengantaran gurame?',
+    );
   });
 
   it('injects live metadata, JSON-LD, and semantic root fallback into storefront HTML', async () => {
@@ -175,6 +182,10 @@ describe('SEO and GEO endpoints', () => {
     expect(response.text).toContain('src="/assets/app-123.js"');
     expect(response.text).toContain('<h1>Ikan Gurame Segar</h1>');
     expect(response.text).toContain('Pertanyaan yang Sering Diajukan (FAQ)');
+    expect(response.text).toContain('<strong>COD (Bayar di Tempat)</strong>');
+    expect(response.text).toContain(
+      'hanya untuk wilayah Kabupaten Jombang dan sekitarnya',
+    );
     expect(response.text).not.toContain('batas_stok_menipis_kg');
     expect(response.text).not.toContain('saldo_ekor');
 
