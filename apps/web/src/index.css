@@ -73,6 +73,12 @@
   --raw-koreksi-border-dark: #92400e;
   --raw-koreksi-text-light: #92400e;
   --raw-koreksi-text-dark: #fcd34d;
+  --raw-model-bg-light: #f3e8ff;
+  --raw-model-bg-dark: #581c8766;
+  --raw-model-border-light: #e9d5ff;
+  --raw-model-border-dark: #7e22ce;
+  --raw-model-text-light: #6b21a8;
+  --raw-model-text-dark: #e9d5ff;
 
   --status-masuk-bg: var(--raw-masuk-bg-light);
   --status-masuk-border: var(--raw-masuk-border-light);
@@ -86,6 +92,9 @@
   --status-koreksi-bg: var(--raw-koreksi-bg-light);
   --status-koreksi-border: var(--raw-koreksi-border-light);
   --status-koreksi-text: var(--raw-koreksi-text-light);
+  --status-model-bg: var(--raw-model-bg-light);
+  --status-model-border: var(--raw-model-border-light);
+  --status-model-text: var(--raw-model-text-light);
 
   --brand-forest: #134e41;
   --brand-forest-foreground: #fafaf9;
@@ -185,6 +194,18 @@
       var(--raw-koreksi-text-light),
       var(--raw-koreksi-text-dark)
     );
+    --status-model-bg: light-dark(
+      var(--raw-model-bg-light),
+      var(--raw-model-bg-dark)
+    );
+    --status-model-border: light-dark(
+      var(--raw-model-border-light),
+      var(--raw-model-border-dark)
+    );
+    --status-model-text: light-dark(
+      var(--raw-model-text-light),
+      var(--raw-model-text-dark)
+    );
   }
 }
 
@@ -218,6 +239,9 @@
       --status-koreksi-bg: var(--raw-koreksi-bg-dark);
       --status-koreksi-border: var(--raw-koreksi-border-dark);
       --status-koreksi-text: var(--raw-koreksi-text-dark);
+      --status-model-bg: var(--raw-model-bg-dark);
+      --status-model-border: var(--raw-model-border-dark);
+      --status-model-text: var(--raw-model-text-dark);
     }
   }
 
@@ -249,6 +273,9 @@
     --status-koreksi-bg: var(--raw-koreksi-bg-dark);
     --status-koreksi-border: var(--raw-koreksi-border-dark);
     --status-koreksi-text: var(--raw-koreksi-text-dark);
+    --status-model-bg: var(--raw-model-bg-dark);
+    --status-model-border: var(--raw-model-border-dark);
+    --status-model-text: var(--raw-model-text-dark);
   }
 }
 
@@ -280,6 +307,9 @@
   --color-koreksi-bg: var(--status-koreksi-bg);
   --color-koreksi-border: var(--status-koreksi-border);
   --color-koreksi-text: var(--status-koreksi-text);
+  --color-model-bg: var(--status-model-bg);
+  --color-model-border: var(--status-model-border);
+  --color-model-text: var(--status-model-text);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius);
   --radius-lg: var(--radius-card);

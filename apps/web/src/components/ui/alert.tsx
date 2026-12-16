@@ -27,8 +27,8 @@ export function Alert({
     <div
       data-slot="alert"
       role="alert"
-      className={cn(variants({ variant }), className)}
       {...props}
+      className={cn(variants({ variant }), className)}
     />
   );
 }

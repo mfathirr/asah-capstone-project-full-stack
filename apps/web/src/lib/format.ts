@@ -322,6 +322,31 @@ export function formatCalendarDate(ymd: string): string {
   return `${parts.day} ${SHORT_MONTHS_ID[parts.monthIndex] ?? ''} ${parts.year}`;
 }
 
+export function formatShortCalendarDate(ymd: string): string {
+  const parts = parseYmdParts(ymd);
+  if (!parts) return ymd || '—';
+  return `${parts.day} ${SHORT_MONTHS_ID[parts.monthIndex] ?? ''}`;
+}
+
+export function formatShortDateRange(dateFrom: string, dateTo: string): string {
+  const start = parseYmdParts(dateFrom);
+  const end = parseYmdParts(dateTo);
+  if (!start || !end) return formatDateRangeLabel(dateFrom, dateTo);
+  const startMonth = SHORT_MONTHS_ID[start.monthIndex] ?? '';
+  const endMonth = SHORT_MONTHS_ID[end.monthIndex] ?? '';
+  if (
+    start.year === end.year &&
+    start.monthIndex === end.monthIndex &&
+    start.day === end.day
+  ) {
+    return `${start.day} ${startMonth}`;
+  }
+  if (start.year === end.year && start.monthIndex === end.monthIndex) {
+    return `${start.day}–${end.day} ${endMonth}`;
+  }
+  return `${start.day} ${startMonth}–${end.day} ${endMonth}`;
+}
+
 export function formatHarvestAverage(
   fishCount: number,
   weightKg: number,

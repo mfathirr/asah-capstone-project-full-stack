@@ -11,6 +11,7 @@ const badgeVariants = cva(
         terjual: 'border-terjual-border bg-terjual-bg text-terjual-text',
         kematian: 'border-kematian-border bg-kematian-bg text-kematian-text',
         koreksi: 'border-koreksi-border bg-koreksi-bg text-koreksi-text',
+        model: 'border-model-border bg-model-bg text-model-text',
         neutral: 'border-border bg-muted text-muted-foreground',
       },
     },
