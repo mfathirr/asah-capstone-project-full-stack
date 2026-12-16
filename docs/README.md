@@ -40,6 +40,7 @@ docs/
   README.md                          Documentation hub & reading paths (start here)
   onboarding.md                      Developer setup, architecture conventions, builds, and verification
   deployment.md                      Free-tier Vercel, Render, and Neon deployment guide
+  script-presentasi.md               9-minute capstone presentation & live demo script (Tim A26-CS181)
   tech-debt.md                       Wonder Design UI coverage gaps & backend/infrastructure backlog
   product/
     product-knowledge.md             Confirmed business rules and domain definitions
