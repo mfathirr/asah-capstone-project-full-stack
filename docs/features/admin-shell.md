@@ -11,7 +11,8 @@ The Pond-Side Admin Shell (`AdminLayout`) wraps all authenticated admin routes w
 | `apps/web/src/components/csv-export-menu.tsx` | Right-aligned `Unduh CSV` popover on desktop `/dashboard` using `usePopover` and `useCsvExport`                                 |
 | `apps/web/src/hooks/use-admin-product.ts`     | `AdminProductContext` (`product` + `dashboardPeriod`) and `useAdminProduct()` hook shared across admin screens                  |
 | `apps/web/src/components/ui/action-sheet.tsx` | Accessible native `<dialog>` bottom sheet / modal for mobile `"Aksi Cepat"`                                                     |
-| `apps/web/src/pages/dashboard-page.tsx`       | Phase 7 `/dashboard` KPI hub (`Ringkasan usaha`) with period filters, charts, and quick actions                                 |
+| `apps/web/src/lib/ds-forecast.ts`             | External DS Streamlit dashboard URL config (`DS_DASHBOARD_BASE_URL`) and bundled stock forecast loader/validator                |
+| `apps/web/src/pages/dashboard-page.tsx`       | Phase 7 `/dashboard` KPI hub (`Ringkasan usaha`) with period filters, charts, stock forecast card, and quick actions            |
 | `apps/web/src/pages/transactions-page.tsx`    | Phase 5 `/dashboard/transactions` page replacing the temporary `ComingSoonPage` placeholder                                     |
 
 ---
@@ -51,7 +52,7 @@ The Pond-Side Admin Shell (`AdminLayout`) wraps all authenticated admin routes w
 
 ### Desktop (`md:` and up)
 
-- **Collapsible `260px` sidebar:** Sticky viewport-height (`h-dvh`, internally scrollable if needed) drawer containing brand identity (`Usaha Gurame • Area Admin`), 5 primary `NavLink` items (`min-h-12`), and bottom account actions (`Ubah Kata Sandi`, `Keluar`). Toggled via the header's `PanelLeft` icon button (`aria-expanded`).
+- **Collapsible `260px` sidebar:** Sticky viewport-height (`h-dvh`, internally scrollable if needed) drawer containing brand identity (`Usaha Gurame • Area Admin`), 5 primary `NavLink` items (`min-h-12`), a divider followed by the primary-styled external link **Analisis & Perkiraan** (opening `https://dasbor-gurami-mang-ujang.streamlit.app/` in a new tab with `LineChart` and `ExternalLink` icons), and bottom account actions (`Ubah Kata Sandi`, `Keluar`). Toggled via the header's `PanelLeft` icon button (`aria-expanded`).
 - **Sticky top header:** Displays the active route title, live stock badge, [ThemeToggle](design-system.md), and on `/dashboard` the right-aligned `CsvExportMenu` (`Unduh CSV`).
 
 ### Mobile (`< md`, 390px Pond-Side view)
@@ -59,7 +60,7 @@ The Pond-Side Admin Shell (`AdminLayout`) wraps all authenticated admin routes w
 - **Sticky compact top header:** Current page title, live stock badge, and `ThemeToggle`.
 - **Fixed bottom bar (`pb-[max(0.75rem,env(safe-area-inset-bottom))]`):**
   1. Full-width primary `"Aksi Cepat"` button (`min-h-12`).
-  2. 5-column bottom tab bar (`Ringkasan`, `Transaksi`, `Stok`, `Panen`, `Produk`) with `60px` minimum height tap targets (`min-h-[60px]`).
+  2. 6-column bottom tab bar (`Ringkasan`, `Transaksi`, `Stok`, `Panen`, `Produk`, plus primary-styled external **Analisis** tab linking to `https://dasbor-gurami-mang-ujang.streamlit.app/` in a new tab) with `60px` minimum height tap targets (`min-h-[60px]`).
   3. Main content reserves bottom padding (`pb-44 md:pb-8`) so form footers and cards are never obscured behind the fixed bar.
 
 ---

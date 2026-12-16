@@ -59,6 +59,7 @@ Mapped into `Badge` (`src/components/ui/badge.tsx`) and `Alert` (`src/components
 | `terjual`  | Completed Gurame sales                                  | `#f0f9ff` / `#075985`            | `#0c4a6e66` / `#7dd3fc`          |
 | `kematian` | Fish mortality, destructive form/API error alerts       | `#fff1f2` / `#9f1239`            | `#88133766` / `#fda4af`          |
 | `koreksi`  | Manual stock reconciliation, rate-limit/network warning | `#fffbeb` / `#92400e`            | `#78350f66` / `#fcd34d`          |
+| `model`    | Data Science model output badges (`Hasil model`)        | `#f3e8ff` / `#6b21a8`            | `#581c8766` / `#e9d5ff`          |
 | `neutral`  | Zero stock (`0,00 kg`), voided/coming-soon badges       | `--muted` / `--muted-foreground` | `--muted` / `--muted-foreground` |
 
 ---
@@ -72,7 +73,7 @@ Mapped into `Badge` (`src/components/ui/badge.tsx`) and `Alert` (`src/components
   - `formatKg(26.9)` → `'26,90'` (`id-ID` two-decimal formatting).
   - `formatDecimalInput(2.5)` → `'2,50'` and `normalizeDecimalDisplay('2.5')` → `'2,5'` (unifying Indonesian comma display and `.` → `,` normalization across admin forms alongside `parseDecimalToHundredths`).
   - `formatFishRange(3, 2.5)` → `'~7–9 ekor'`.
-  - `formatMovementTimestamp(...)`, `formatJakartaTimeWib(...)`, `getTodayJakartaYmd(...)`, `getJakartaDateRangePreset(...)`, `formatCalendarDate(...)`, and `formatDateRangeLabel(...)` format ledger/harvest/transaction timestamps and calendar date ranges deterministically in `Asia/Jakarta` (`hourCycle: 'h23'`).
+  - `formatMovementTimestamp(...)`, `formatJakartaTimeWib(...)`, `getTodayJakartaYmd(...)`, `getJakartaDateRangePreset(...)`, `formatCalendarDate(...)`, `formatShortCalendarDate(...)`, `formatShortDateRange(...)`, and `formatDateRangeLabel(...)` format ledger/harvest/transaction timestamps and calendar date ranges deterministically in `Asia/Jakarta` (`hourCycle: 'h23'`).
   - `parsePositiveIntegerInput`, `isValidYmd`, `calculateCashInflowIdr` (`BigInt`-safe hundredths rounding), `PICKUP_METHOD_OPTIONS` (`lokasi`: `'Ambil di Lokasi'`, `cod`: `'COD'`, `antar`: `'Diantar'`), `buildWhatsappTransactionReceipt` (including optional `No. Transaksi: <id_transaksi>` line), `formatHarvestAverage`, and `buildHarvestRestockNote` provide shared validators, whole-Rupiah calculators, and domain text builders.
 
 ---

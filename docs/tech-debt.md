@@ -105,7 +105,8 @@ The `Capstone Project Front-End UI` Wonder file currently contains artboards acr
   - The opened `Kustom` date-range picker `Card` (`Dari Tanggal` / `Sampai Tanggal` + validation error).
   - The loading spinner card, fetch-error retry `Alert`, or low-stock warning `Alert` banner on `/dashboard`.
   - Interactive focusable `<button>` bar selection, `aria-live="polite"` bucket readout (for `> 7` bars or keyboard/touch inspection), and the `sr-only` semantic `<table>` inside `CashInflowTrendCard` (`apps/web/src/components/dashboard-charts.tsx`).
-- **Resolution path:** Update `04`–`06` desktop Wonder artboards to remove the duplicate top-right header `"Unduh CSV"` button (or document the `Kustom` date card and chart empty/error states in `03 Ringkasan`).
+  - The DS `StockForecastCard` (`apps/web/src/components/stock-forecast-card.tsx`) and external **Analisis & Perkiraan** navigation links (desktop sidebar item + 6th mobile bottom-bar tab in `AdminLayout`) added for Data Science dashboard integration.
+- **Resolution path:** Update `04`–`06` desktop Wonder artboards to remove the duplicate top-right header `"Unduh CSV"` button (or document the `Kustom` date card, `StockForecastCard`, external `Analisis` nav item, and chart empty/error states in `03 Ringkasan`).
 
 ### 11. Phase 6 storefront built without reading the `01 Beranda` / `Stok Habis` artboards (`/`)
 
