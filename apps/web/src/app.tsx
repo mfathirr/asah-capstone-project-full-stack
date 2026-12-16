@@ -10,15 +10,24 @@ import {
 import { LoaderCircle } from 'lucide-react';
 import { Toaster } from 'sonner';
 import { Analytics } from '@vercel/analytics/react';
-import { AdminLayout } from './components/admin-layout';
 import { AuthGuard } from './components/auth-guard';
 import { resolveAppMode, type AppMode } from './lib/app-mode';
 import { removeStorefrontJsonLd, setRobotsMeta } from './lib/seo';
 import { useTheme } from './lib/theme';
 import { AuthPage } from './pages/auth-page';
-import { DashboardPage } from './pages/dashboard-page';
 import { StatusPage } from './pages/status-page';
 import { StorefrontPage } from './pages/storefront-page';
+
+const AdminLayout = lazy(() =>
+  import('./components/admin-layout').then((m) => ({
+    default: m.AdminLayout,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import('./pages/dashboard-page').then((m) => ({
+    default: m.DashboardPage,
+  })),
+);
 
 const ProductSettingsPage = lazy(() =>
   import('./pages/product-settings-page').then((m) => ({
@@ -168,8 +177,21 @@ export default function App({
               element={<AuthPage key="reset" mode="reset" />}
             />
             <Route element={<AuthGuard />}>
-              <Route element={<AdminLayout />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
+              <Route
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <AdminLayout />
+                  </Suspense>
+                }
+              >
+                <Route
+                  path="/dashboard"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <DashboardPage />
+                    </Suspense>
+                  }
+                />
                 <Route
                   path="/dashboard/product"
                   element={
