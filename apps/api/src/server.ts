@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { parseAuthEnvironment } from './config/auth-env.js';
+import { parseChatbotEnvironment } from './config/chatbot-env.js';
 import { parseEnvironment } from './config/env.js';
 import { createPool } from './db/pool.js';
 import { createAdminAuthMiddleware } from './middleware/admin-auth.js';
 import { createAuthHttp } from './routes/auth.js';
+import { createChatHttp } from './routes/chat.js';
 import { createDashboardHttp } from './routes/dashboard.js';
 import { createDeveloperHttp } from './routes/developer.js';
 import { createExportHttp } from './routes/export.js';
@@ -14,6 +16,8 @@ import { createProductHttp } from './routes/product.js';
 import { createSeoHttp } from './routes/seo.js';
 import { createTransactionHttp } from './routes/transaction.js';
 import { createAuthService } from './services/auth.service.js';
+import { createChatService } from './services/chat.service.js';
+import { createChatbotClient } from './services/chatbot-client.js';
 import { createDashboardService } from './services/dashboard.service.js';
 import { createDeveloperAuthService } from './services/developer-auth.service.js';
 import { createExportService } from './services/export.service.js';
@@ -23,10 +27,12 @@ import { createProductService } from './services/product.service.js';
 import { createSeoService } from './services/seo.service.js';
 import { createTransactionService } from './services/transaction.service.js';
 import { AuthRepository } from './repositories/auth.repository.js';
+import { ChatRepository } from './repositories/chat.repository.js';
 import { createMailer } from './services/mailer.js';
 
 const config = parseEnvironment(process.env);
 const authConfig = parseAuthEnvironment(process.env);
+const chatbotConfig = parseChatbotEnvironment(process.env);
 if (
   config.NODE_ENV === 'production' &&
   (!config.CLIENT_ORIGIN.startsWith('https://') ||
@@ -93,6 +99,16 @@ const exportRouter = createExportHttp(
   createExportService(pool),
   adminMiddleware,
 );
+const chatRouter = createChatHttp(
+  createChatService({
+    client: createChatbotClient({
+      baseUrl: chatbotConfig.CHATBOT_API_URL,
+      timeoutMs: chatbotConfig.CHATBOT_TIMEOUT_MS,
+    }),
+    store: new ChatRepository(pool),
+    productService,
+  }),
+);
 const server = createApp(
   config,
   auth.router,
@@ -105,6 +121,7 @@ const server = createApp(
   developerRouter,
   seoRouter,
   () => seoService.invalidateCache(),
+  chatRouter,
 ).listen(config.PORT, () => {
   console.info(`API listening on http://localhost:${config.PORT}`);
 });
