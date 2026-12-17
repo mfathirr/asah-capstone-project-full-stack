@@ -114,6 +114,12 @@ The `Capstone Project Front-End UI` Wonder file currently contains artboards acr
 - **Code-first states with no artboard:** loading spinner, initial fetch-error + `Coba lagi` view, over-stock `warning` `Alert` with the **Sesuaikan ke X kg** cap button, disabled CTA with inline weight validation, and the 3-step **Cara pesan** card.
 - **Resolution path:** Open the Wonder artboards, reconcile `StorefrontPage` (hero, calculator card, footer), and either retire this item or record intentional divergences here.
 
+### 12. Customer chatbot widget has no Wonder artboard (`/`)
+
+- **Status:** `CustomerChatWidget` (`apps/web/src/components/customer-chat-widget.tsx`) follows the floating-widget reference shared by the AE team in Discord and the storefront tokens; the Wonder file could not be opened when it was built.
+- **Code-first states with no artboard:** closed launcher, open panel (desktop and mobile widths), suggestion chips, typing indicator, error bubble with **Kirim ulang**, WhatsApp CTA inside a bot bubble.
+- **Resolution path:** Add launcher + panel artboards (Terang/Gelap, Desktop/Mobile) next to `01 Beranda`, then reconcile or record divergences here.
+
 ---
 
 ## Backend & infrastructure tech debt
@@ -134,6 +140,12 @@ The `Capstone Project Front-End UI` Wonder file currently contains artboards acr
 - **Resolved:** `streamPgCursor` (`apps/api/src/db/pool.ts`) now applies `SET LOCAL statement_timeout` (`30_000` ms default, bounded `1_000`–`300_000` ms) inside its `BEGIN READ ONLY` transaction.
 - **Remaining gap:** `streamPgCursor` still checks out a client from the shared application `Pool` (`max: 10`) for the duration of a streamed CSV download (`/api/v1/admin/exports/*.csv`), so many concurrent slow-network downloads on large datasets could compete with interactive API queries.
 - **Resolution path:** Isolate CSV export streams onto a dedicated read-only pool (or read replica) as dataset sizes and concurrency grow.
+
+### 4. Customer chat history: retention, admin view, and API docs (`apps/api`)
+
+- **Status:** `chat_messages` stores every storefront chat exchange (side quest: Gen AI history in the database), keyed by an anonymous per-tab session id.
+- **Remaining gaps:** no retention/cleanup job (customers may type names or phone numbers), no admin screen or CSV export to read the history, `POST /api/v1/chat` is not yet listed in the Developer Portal spec (`src/data/developer-docs.ts`), and its rate limit uses the same per-process in-memory store as item 1.
+- **Resolution path:** Add a retention window (e.g., delete rows older than 90 days in the existing cleanup interval), a read-only admin list or CSV under `/api/v1/admin`, and a Developer Portal entry.
 
 ---
 

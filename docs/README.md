@@ -15,6 +15,7 @@ Follow the reading order that matches your goal:
    - [Admin authentication](features/authentication.md)
    - [Product & store settings](features/product-settings.md)
    - [Customer storefront & WhatsApp order flow](features/storefront.md)
+   - [Customer chatbot widget (Gen AI via backend)](features/customer-chatbot.md)
    - [Pond-side admin shell & dashboard](features/admin-shell.md)
    - [Sellable inventory ledger](features/inventory.md)
    - [Pond harvest operational notes](features/harvests.md)
@@ -51,6 +52,7 @@ docs/
     authentication.md                Admin login, rotating refresh cookies, DS_API_KEY, recovery, and auth middleware
     product-settings.md              Primary Gurame product schema, CSV seed, public/admin API, and settings UI
     storefront.md                    Phase 6 public storefront, order calculator, and WhatsApp order/inquiry links
+    customer-chatbot.md              Storefront chatbot widget, /api/v1/chat proxy to the AE service, and chat history table
     admin-shell.md                   Pond-side AdminLayout, live stock context, mobile ActionSheet, and dashboard
     inventory.md                     Sellable inventory ledger, concurrency locking, and /dashboard/inventory UI
     harvests.md                      Pond harvest operational notes, period filters, and manual restock shortcut
