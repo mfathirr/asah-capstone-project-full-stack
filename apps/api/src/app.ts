@@ -19,6 +19,7 @@ export function createApp(
   developerRouter?: Router,
   seoRouter?: Router,
   onAdminMutation?: () => void,
+  chatRouter?: Router,
 ) {
   const app = express();
   app.disable('x-powered-by');
@@ -87,6 +88,9 @@ export function createApp(
   }
   if (seoRouter) {
     app.use('/api/v1/seo', seoRouter);
+  }
+  if (chatRouter) {
+    app.use('/api/v1/chat', chatRouter);
   }
   app.use('/api/v1', apiRouter);
   app.use(notFound);
