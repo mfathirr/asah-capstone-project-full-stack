@@ -17,6 +17,7 @@ import type { PublicProduct } from '@/api/product';
 import gurameFallback480Avif from '@/assets/gurame-fallback-480.avif';
 import gurameFallback800Avif from '@/assets/gurame-fallback-800.avif';
 import gurameFallback from '@/assets/gurame-fallback.jpg';
+import { CustomerChatWidget } from '@/components/customer-chat-widget';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -108,7 +109,7 @@ function StorefrontHeader() {
 function StorefrontFooter({ product }: { product: PublicProduct | null }) {
   return (
     <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid w-full max-w-6xl gap-6 px-5 py-8 sm:px-8">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-5 pt-8 pb-24 sm:px-8 sm:pb-8">
         <div className="grid gap-4">
           <p className="text-[15px] font-semibold">Usaha Gurame</p>
           {product && (product.alamat || product.jam_operasional) && (
@@ -738,6 +739,7 @@ export function StorefrontPage() {
       <StorefrontFooter
         product={state.status === 'ready' ? state.product : null}
       />
+      <CustomerChatWidget />
     </div>
   );
 }
