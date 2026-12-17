@@ -182,6 +182,7 @@ describe('POST /api/v1/chat', () => {
       getPublicProduct: async () => {
         throw new Error('db down');
       },
+
       sendMessage: async () => ({
         ...orderReply,
         whatsappUrl: 'https://evil.example/phish',
