@@ -373,4 +373,21 @@ describe('StorefrontPage', () => {
     ).toBeInTheDocument();
     expect(fetchPublicProduct).not.toHaveBeenCalled();
   });
+
+  it('shows Data contoh notice and disables live WhatsApp CTA when product sumber_data is sintetis', async () => {
+    openStorefront({ sumber_data: 'sintetis' });
+
+    expect(
+      await screen.findByText(
+        /Informasi harga, stok, dan kontak toko pada halaman ini masih berupa data contoh/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Data contoh')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Pesan Sekarang via WhatsApp/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Pesan Sekarang via WhatsApp/ }),
+    ).toBeDisabled();
+  });
 });

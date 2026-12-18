@@ -26,6 +26,10 @@ import {
   EditHarvestDialog,
   HarvestForm,
 } from '@/components/harvest-dialogs';
+import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -112,6 +116,9 @@ export function HarvestsPage() {
   const [page, setPage] = useState(1);
 
   const [harvests, setHarvests] = useState<HarvestRecord[]>([]);
+  const [serverHasSynthetic, setServerHasSynthetic] = useState<boolean | null>(
+    null,
+  );
   const [summary, setSummary] = useState<HarvestSummary>({
     total_berat_kg: 0,
     total_ekor: 0,
@@ -198,6 +205,7 @@ export function HarvestsPage() {
       (data) => {
         if (controller.signal.aborted) return;
         setHarvests(data.panen);
+        setServerHasSynthetic(data.mengandung_data_contoh ?? null);
         setSummary(data.ringkasan);
         setPagination(data.paginasi);
         const effectiveKey = buildHarvestQueryKey({
@@ -227,6 +235,12 @@ export function HarvestsPage() {
   }, [dateFrom, dateTo, page, pondFilter, queryKey, refreshTick]);
 
   const loading = resolvedQueryKey !== queryKey;
+  const hasSyntheticHarvests = useMemo(
+    () =>
+      serverHasSynthetic ??
+      harvests.some((harvest) => harvest.sumber_data === 'sintetis'),
+    [harvests, serverHasSynthetic],
+  );
 
   function openRestockShortcut(harvest: HarvestRecord) {
     const params = new URLSearchParams({
@@ -441,6 +455,10 @@ export function HarvestsPage() {
             </Card>
           ) : (
             <>
+              {hasSyntheticHarvests && (
+                <SyntheticDataNotice description="Daftar catatan panen di bawah memuat data contoh (sintetis), bukan catatan asli UMKM." />
+              )}
+
               <div
                 tabIndex={0}
                 role="region"
@@ -482,7 +500,12 @@ export function HarvestsPage() {
                       return (
                         <tr key={harvest.id} className="align-top">
                           <td className="px-3 py-3 font-mono whitespace-nowrap">
-                            {harvest.id_panen}
+                            <div className="grid gap-1">
+                              <span>{harvest.id_panen}</span>
+                              <SyntheticDataBadge
+                                sumberData={harvest.sumber_data}
+                              />
+                            </div>
                           </td>
                           <td className="px-3 py-3 font-mono whitespace-nowrap">
                             {formatCalendarDate(harvest.tanggal_panen)}
@@ -552,10 +575,15 @@ export function HarvestsPage() {
                   return (
                     <div key={harvest.id} className="grid gap-3 p-3">
                       <div className="grid gap-1">
-                        <p className="font-mono text-xs text-foreground">
-                          {harvest.id_panen} •{' '}
-                          {formatCalendarDate(harvest.tanggal_panen)}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-mono text-xs text-foreground">
+                            {harvest.id_panen} •{' '}
+                            {formatCalendarDate(harvest.tanggal_panen)}
+                          </p>
+                          <SyntheticDataBadge
+                            sumberData={harvest.sumber_data}
+                          />
+                        </div>
                         <p className="text-[13px] text-foreground">
                           {harvest.kolam || '—'}
                         </p>

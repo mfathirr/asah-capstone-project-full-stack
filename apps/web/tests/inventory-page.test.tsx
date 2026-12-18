@@ -483,4 +483,23 @@ describe('InventoryPage', () => {
       }),
     );
   });
+
+  it('shows Data contoh badge and notice only when synthetic movements are listed', async () => {
+    const first = openInventoryPage();
+    await screen.findByText('Sortir Kolam Budidaya 1');
+    expect(screen.queryByText('Data contoh')).not.toBeInTheDocument();
+    first.unmount();
+
+    vi.mocked(fetchInventoryMovements).mockResolvedValue({
+      mutasi_stok: [{ ...sampleMovements[0]!, sumber_data: 'sintetis' }],
+      paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+    });
+    openInventoryPage();
+    expect(
+      await screen.findByText(
+        /Riwayat mutasi stok di bawah memuat data contoh \(sintetis\)/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Data contoh').length).toBeGreaterThanOrEqual(1);
+  });
 });

@@ -32,6 +32,10 @@ import {
 } from '@/components/date-range-popover';
 import { InventoryDialog } from '@/components/inventory-dialog';
 import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
+import {
   VoidTransactionDialog,
   WhatsappReceiptDialog,
 } from '@/components/transaction-dialogs';
@@ -196,6 +200,9 @@ export function TransactionsPage() {
   const [page, setPage] = useState(1);
 
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
+  const [serverHasSynthetic, setServerHasSynthetic] = useState<boolean | null>(
+    null,
+  );
   const [summary, setSummary] = useState<TransactionSummary>({
     jumlah_selesai: 0,
     total_rp: 0,
@@ -283,6 +290,7 @@ export function TransactionsPage() {
       (data) => {
         if (controller.signal.aborted) return;
         setTransactions(data.transaksi);
+        setServerHasSynthetic(data.mengandung_data_contoh ?? null);
         setSummary(data.ringkasan);
         setPagination(data.paginasi);
         const effectiveKey = buildTransactionQueryKey({
@@ -322,6 +330,12 @@ export function TransactionsPage() {
   ]);
 
   const listLoading = hasProduct && resolvedQueryKey !== queryKey;
+  const hasSyntheticTransactions = useMemo(
+    () =>
+      serverHasSynthetic ??
+      transactions.some((tx) => tx.sumber_data === 'sintetis'),
+    [serverHasSynthetic, transactions],
+  );
 
   const openStockDialog = useCallback((mode: ManualMovementReason) => {
     setStockDialogMode(mode);
@@ -609,6 +623,10 @@ export function TransactionsPage() {
           </Card>
         ) : (
           <>
+            {hasSyntheticTransactions && (
+              <SyntheticDataNotice description="Daftar transaksi di bawah memuat data contoh (sintetis) dengan nama pembeli fiktif, bukan catatan asli UMKM." />
+            )}
+
             <div
               tabIndex={0}
               role="region"
@@ -656,7 +674,10 @@ export function TransactionsPage() {
                     return (
                       <tr key={tx.id} className="align-top">
                         <td className="px-3 py-3 font-mono whitespace-nowrap">
-                          {tx.id_transaksi}
+                          <div className="grid gap-1">
+                            <span>{tx.id_transaksi}</span>
+                            <SyntheticDataBadge sumberData={tx.sumber_data} />
+                          </div>
                         </td>
                         <td className="px-3 py-3 font-mono whitespace-nowrap">
                           {formatCalendarDate(tx.tanggal_transaksi)}
@@ -730,12 +751,15 @@ export function TransactionsPage() {
                           {tx.id_transaksi} •{' '}
                           {formatCalendarDate(tx.tanggal_transaksi)}
                         </p>
-                        <Badge
-                          variant={isVoided ? 'neutral' : 'masuk'}
-                          className="px-2 py-1 text-[11px]"
-                        >
-                          {isVoided ? 'Dibatalkan' : 'Selesai'}
-                        </Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <SyntheticDataBadge sumberData={tx.sumber_data} />
+                          <Badge
+                            variant={isVoided ? 'neutral' : 'masuk'}
+                            className="px-2 py-1 text-[11px]"
+                          >
+                            {isVoided ? 'Dibatalkan' : 'Selesai'}
+                          </Badge>
+                        </div>
                       </div>
                       <div className="grid gap-0.5">
                         <p className="text-[13px] font-medium text-foreground">

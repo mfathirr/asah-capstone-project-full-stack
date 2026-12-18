@@ -79,6 +79,7 @@ export interface ListTransactionsResult {
   transaksi: TransactionRecord[];
   ringkasan: TransactionSummary;
   paginasi: TransactionPagination;
+  mengandung_data_contoh?: boolean;
 }
 
 export interface TransactionApiFailure extends ApiFailure {

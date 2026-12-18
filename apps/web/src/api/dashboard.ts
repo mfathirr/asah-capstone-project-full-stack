@@ -58,6 +58,7 @@ export interface DashboardSummary {
     masuk_berat_kg: number;
     masuk_ekor: number;
   };
+  mengandung_data_contoh: boolean;
 }
 
 export interface DashboardSummaryParams {
