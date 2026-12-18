@@ -12,6 +12,10 @@ import {
   PickupMethodCard,
 } from '@/components/dashboard-charts';
 import { StockForecastCard } from '@/components/stock-forecast-card';
+import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -204,18 +208,30 @@ export function DashboardPage() {
     ? summary.ringkasan_stok.saldo_kg <= 0 ||
       summary.ringkasan_stok.saldo_ekor <= 0
     : !product || product.saldo_kg <= 0 || product.saldo_ekor <= 0;
+  const hasSyntheticData = Boolean(
+    summary?.mengandung_data_contoh || product?.sumber_data === 'sintetis',
+  );
 
   return (
     <div className="grid gap-6">
       <div className="grid gap-5">
         <div className="grid gap-2">
-          <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] md:text-[28px]">
-            Ringkasan usaha
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl leading-tight font-semibold tracking-[-0.02em] md:text-[28px]">
+              Ringkasan usaha
+            </h1>
+            <SyntheticDataBadge
+              sumberData={hasSyntheticData ? 'sintetis' : 'sistem'}
+            />
+          </div>
           <p className="text-sm leading-[1.6] text-muted-foreground">
             Pantau penjualan, persediaan, dan kesehatan ikan Anda.
           </p>
         </div>
+
+        {hasSyntheticData && (
+          <SyntheticDataNotice description="Sebagian atau seluruh angka pada tampilan ini berasal dari data contoh (sintetis), bukan catatan asli UMKM." />
+        )}
 
         <div className="grid gap-3">
           <div

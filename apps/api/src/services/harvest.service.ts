@@ -20,6 +20,7 @@ export interface ListHarvestsResult {
   panen: HarvestRecord[];
   ringkasan: HarvestSummary;
   paginasi: HarvestPagination;
+  mengandung_data_contoh: boolean;
 }
 
 export interface DeleteHarvestResult {

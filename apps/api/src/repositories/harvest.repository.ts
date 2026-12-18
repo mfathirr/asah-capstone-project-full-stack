@@ -64,6 +64,7 @@ interface DbHarvestAggregateRow {
   total: number;
   total_weight_hundredths: string;
   total_fish_count: string;
+  has_synthetic: boolean | null;
 }
 
 function mapHarvest(row: DbHarvestRow): HarvestRecord {
@@ -304,12 +305,19 @@ export class HarvestRepository {
     panen: HarvestRecord[];
     ringkasan: HarvestSummary;
     paginasi: HarvestPagination;
+    mengandung_data_contoh: boolean;
   }> {
     const { whereClause, values } = buildHarvestWhereClause(query);
+    const syntheticExpr = query.sumber_data
+      ? query.sumber_data === 'sintetis'
+        ? '(COUNT(*) > 0)'
+        : 'false'
+      : "BOOL_OR(h.sumber_data = 'sintetis')";
     const aggResult = await this.db.query<DbHarvestAggregateRow>(
       `SELECT COUNT(*)::integer AS total,
               COALESCE(ROUND(SUM(h.berat_kg) * 100), 0)::text AS total_weight_hundredths,
-              COALESCE(SUM(h.jumlah_ekor), 0)::text AS total_fish_count
+              COALESCE(SUM(h.jumlah_ekor), 0)::text AS total_fish_count,
+              ${syntheticExpr} AS has_synthetic
        FROM harvests h
        ${whereClause}`,
       values,
@@ -317,6 +325,7 @@ export class HarvestRepository {
 
     const aggRow = aggResult.rows[0];
     const total = aggRow?.total ?? 0;
+    const mengandungDataContoh = Boolean(aggRow?.has_synthetic);
     assertUnpaginatedLimit(query.semua, total);
 
     const totalWeightHundredths = parseSafeWhole(
@@ -338,6 +347,7 @@ export class HarvestRepository {
           total: 0,
           total_halaman: bounds.totalHalaman,
         },
+        mengandung_data_contoh: false,
       };
     }
 
@@ -381,6 +391,7 @@ export class HarvestRepository {
         total,
         total_halaman: bounds.totalHalaman,
       },
+      mengandung_data_contoh: mengandungDataContoh,
     };
   }
 }

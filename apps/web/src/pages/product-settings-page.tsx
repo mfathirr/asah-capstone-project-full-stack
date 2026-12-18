@@ -7,6 +7,10 @@ import {
   type AdminProduct,
 } from '@/api/product';
 import gurameFallback from '@/assets/gurame-fallback.jpg';
+import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
 import { useAdminProduct } from '@/hooks/use-admin-product';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -365,9 +369,12 @@ export function ProductSettingsPage() {
       aria-busy={saving}
     >
       <div className="grid gap-2">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">
-          Produk &amp; toko
-        </h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">
+            Produk &amp; toko
+          </h1>
+          <SyntheticDataBadge sumberData={product.sumber_data} />
+        </div>
         <p className="text-sm leading-[1.6] text-muted-foreground">
           Informasi ini tampil di halaman pelanggan dan pesan WhatsApp.
           {product.tanggal_update && (
@@ -382,6 +389,10 @@ export function ProductSettingsPage() {
           )}
         </p>
       </div>
+
+      {product.sumber_data === 'sintetis' && (
+        <SyntheticDataNotice description="Pengaturan produk dan nomor WhatsApp saat ini menggunakan data contoh (sintetis), bukan data asli UMKM. Simpan pembaruan untuk menggantinya dengan data usaha Anda." />
+      )}
 
       {formError && (
         <Alert ref={errorAlertRef} tabIndex={-1} variant="destructive">

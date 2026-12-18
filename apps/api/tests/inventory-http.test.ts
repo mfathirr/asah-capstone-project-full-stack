@@ -89,6 +89,7 @@ function setup(
     listMovements: vi.fn().mockResolvedValue({
       mutasi_stok: [sampleMovement],
       paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+      mengandung_data_contoh: false,
     }),
   };
 

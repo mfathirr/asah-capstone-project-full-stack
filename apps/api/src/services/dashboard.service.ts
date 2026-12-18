@@ -73,6 +73,7 @@ export interface DashboardSummary {
     masuk_berat_kg: number;
     masuk_ekor: number;
   };
+  mengandung_data_contoh: boolean;
 }
 
 export interface DashboardService {
@@ -413,6 +414,9 @@ export function createDashboardService(pool: Pool): DashboardService {
         tanggalMulai: tanggal_mulai,
         tanggalAkhir: tanggal_akhir,
         ...(query.sumber_data ? { sumberData: query.sumber_data } : {}),
+        checkLiveStockSynthetic:
+          !query.sumber_data &&
+          (product.saldo_kg > 0 || product.saldo_ekor > 0),
       });
 
       const totalRp = parseSafeWhole(agg.penjualan.total_rp);
@@ -488,6 +492,10 @@ export function createDashboardService(pool: Pool): DashboardService {
             ) / 100,
           masuk_ekor: agg.panen_vs_stok_masuk.masuk_ekor,
         },
+        mengandung_data_contoh:
+          agg.mengandung_data_contoh ||
+          ((!query.sumber_data || query.sumber_data === 'sintetis') &&
+            product.sumber_data === 'sintetis'),
       };
     },
   };

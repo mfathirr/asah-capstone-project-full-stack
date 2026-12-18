@@ -120,6 +120,12 @@ The `Capstone Project Front-End UI` Wonder file currently contains artboards acr
 - **Code-first states with no artboard:** closed launcher, open panel (desktop and mobile widths), suggestion chips, typing indicator, error bubble with **Kirim ulang**, WhatsApp CTA inside a bot bubble.
 - **Resolution path:** Add launcher + panel artboards (Terang/Gelap, Desktop/Mobile) next to `01 Beranda`, then reconcile or record divergences here.
 
+### 13. Synthetic data provenance indicators (`Data contoh` badges & notices across Admin and Storefront)
+
+- **Wonder Design gap:** Wonder artboards depict steady-state live UMKM records and do not specify `"Data contoh"` provenance badges or informational banners when synthetic CSV data (`sumber_data = 'sintetis'`) is active.
+- **Current implementation:** Implemented in `apps/web/src/components/synthetic-data-indicator.tsx` (`SyntheticDataBadge` using the `koreksi` semantic token and `SyntheticDataNotice` using `Alert variant="info" role="note"`) and rendered across `StorefrontPage` (also disabling the live WhatsApp CTA while placeholder demo data is active), `DashboardPage`, `ProductSettingsPage`, `InventoryPage`, `HarvestsPage`, and `TransactionsPage`.
+- **Resolution path:** Add `"Data contoh"` badge/banner variants to `00 Sistem Desain Dan Alur` and demo-state notes to `01` and `03`–`07` artboards during final design polish.
+
 ---
 
 ## Backend & infrastructure tech debt

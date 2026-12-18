@@ -5,7 +5,7 @@ This guide deploys the monorepo at **$0/month** for MVP and prototype workloads 
 ## Architecture
 
 - **Vercel** ([vercel.json](../vercel.json)): Builds `@fullstack/seo` + `@fullstack/web` and serves the static SPA across three subdomains (`<domain>`, `admin.<domain>`, `developer.<domain>`). Serves `/` statically for instant load, applies security headers (`CSP`, `HSTS`, `X-Robots-Tag`), and proxies `/api/*` (plus storefront `/robots.txt`, `/sitemap.xml`, `/llms.txt`) same-origin to Render so `sameSite: 'lax'` refresh and developer cookies work without cross-site restrictions.
-- **Render** ([render.yaml](../render.yaml), [deploy/api/Dockerfile](../deploy/api/Dockerfile), [deploy/api/start.sh](../deploy/api/start.sh)): Builds the Node 26 API container with `argon2` and `data/sintetis/produk_toko.csv`, runs `migrate.js up` plus idempotent product/admin seeding at startup, and serves direct `api.<domain>` requests for external DS/AI callers (`DS_API_KEY`).
+- **Render** ([render.yaml](../render.yaml), [deploy/api/Dockerfile](../deploy/api/Dockerfile), [deploy/api/start.sh](../deploy/api/start.sh)): Builds the Node 26 API container with `argon2` and `data/sintetis/*.csv`, runs the consolidated startup bootstrap (`apps/api/dist/scripts/bootstrap.js`) over a single PostgreSQL pool for `migrate up` plus idempotent admin/product (and optional synthetic demo) seeding, and serves direct `api.<domain>` requests for external DS/AI callers (`DS_API_KEY`).
 - **Neon**: Persistent free-tier serverless PostgreSQL (`?sslmode=require`) without Render's 30-day free database expiry.
 
 ---
@@ -43,12 +43,13 @@ Configure the required environment variables in Render (see [deploy/api/.env.exa
 - `DEVELOPER_ACCESS_KEY` (12+ chars, e.g., `openssl rand -hex 16`)
 - `DS_API_KEY` (optional 16+ chars, e.g., `openssl rand -hex 24`)
 - `AUTO_SEED_PRODUCT=true`
-- `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (15–128 chars; used once on startup if no admin user exists yet)
+- `AUTO_SEED_SYNTHETIC=false` _(set to `true` only on demo/staging environments to idempotently load `data/sintetis/*.csv` when operational tables are empty and `products.sumber_data` is still `'sintetis'`)_
+- `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (15–128 chars; used once on startup if no admin user exists yet; `ADMIN_EMAIL` is also optionally used by synthetic seeding to resolve the attributing admin account)
 - Rate-limit variables (`LOGIN_RATE_LIMIT`, etc. — prefilled in `render.yaml` / `deploy/api/.env.example`)
 
 Attach custom domain `api.<domain>` in **Render → Settings → Custom Domains** and add the `CNAME` record at your DNS provider.
 
-> **Startup Migrations & Seeding:** [deploy/api/start.sh](../deploy/api/start.sh) automatically runs `node apps/api/dist/scripts/migrate.js up`, idempotent admin seeding (when `ADMIN_*` env vars are set), and idempotent product seeding (`AUTO_SEED_PRODUCT=true`) on every boot. After the first admin account is created, you may remove `ADMIN_PASSWORD` from Render if preferred.
+> **Startup Migrations & Seeding:** [deploy/api/start.sh](../deploy/api/start.sh) runs `node apps/api/dist/scripts/bootstrap.js` in a single process sharing one PostgreSQL pool: it executes `migrate up`, idempotent admin seeding (when `ADMIN_*` env vars are set), idempotent product seeding (`AUTO_SEED_PRODUCT=true`), and optional idempotent synthetic dataset seeding (`AUTO_SEED_SYNTHETIC=true`, default `false`). Synthetic startup seeding skips automatically if any operational row already exists or if the admin has already saved real store settings (`products.sumber_data !== 'sintetis'`), and logs a warning without failing startup if no admin account exists yet. After the first admin account is created, you may remove `ADMIN_PASSWORD` from Render if preferred.
 
 ---
 
@@ -74,6 +75,10 @@ Attach custom domain `api.<domain>` in **Render → Settings → Custom Domains*
   DATABASE_URL="postgresql://..." npm run db:migrate:up
   DATABASE_URL="postgresql://..." ADMIN_NAME="..." ADMIN_EMAIL="..." ADMIN_PASSWORD="..." npm run db:seed:admin
   DATABASE_URL="postgresql://..." npm run db:seed:product
+  # Optional demo dataset (skips if operational rows or live product settings exist):
+  DATABASE_URL="postgresql://..." npm run db:seed:synthetic
+  # Destructive demo reset on production or remote DB hosts requires explicit opt-in:
+  DATABASE_URL="postgresql://..." npm run db:seed:synthetic -- --reset --force-production
   ```
 - **Database Backup:**
   ```sh

@@ -43,6 +43,7 @@ interface DbTxGroupingRow {
   weight_hundredths: string;
   total_rp: string;
   fish_count: string;
+  has_synthetic: boolean | null;
 }
 
 interface DbMovementAggRow {
@@ -51,11 +52,14 @@ interface DbMovementAggRow {
   mortality_fish_count: string;
   restocked_weight_hundredths: string;
   restocked_fish_count: string;
+  has_synthetic: boolean | null;
+  stock_has_synthetic: boolean | null;
 }
 
 interface DbHarvestAggRow {
   harvested_weight_hundredths: string;
   harvested_fish_count: string;
+  has_synthetic: boolean | null;
 }
 
 function parseSafeInt(value: string): number {
@@ -74,12 +78,14 @@ export class DashboardRepository {
     tanggalMulai: string;
     tanggalAkhir: string;
     sumberData?: SumberData;
+    checkLiveStockSynthetic?: boolean;
   }): Promise<{
     penjualan: DashboardSalesAggRow;
     rincian_metode_pengambilan: DashboardPickupAggRow[];
     seri_harian: DashboardDailySeriesAggRow[];
     kematian: DashboardMortalityAggRow;
     panen_vs_stok_masuk: DashboardHarvestVsRestockAggRow;
+    mengandung_data_contoh: boolean;
   }> {
     const txValues: unknown[] = [
       params.productId,
@@ -89,6 +95,11 @@ export class DashboardRepository {
     const txSourceClause = params.sumberData
       ? `AND sumber_data = $${txValues.push(params.sumberData)}`
       : '';
+    const txSyntheticExpr = params.sumberData
+      ? params.sumberData === 'sintetis'
+        ? 'CASE WHEN GROUPING(metode_pengambilan) = 0 THEN (COUNT(*) > 0) ELSE false END'
+        : 'false'
+      : "CASE WHEN GROUPING(metode_pengambilan) = 0 THEN BOOL_OR(sumber_data = 'sintetis') ELSE false END";
 
     const movValues: unknown[] = [
       params.productId,
@@ -98,11 +109,24 @@ export class DashboardRepository {
     const movSourceClause = params.sumberData
       ? `AND sumber_data = $${movValues.push(params.sumberData)}`
       : '';
+    const movSyntheticExpr = params.sumberData
+      ? params.sumberData === 'sintetis'
+        ? '(COUNT(*) > 0)'
+        : 'false'
+      : "BOOL_OR(sumber_data = 'sintetis')";
+    const stockSyntheticExpr = params.checkLiveStockSynthetic
+      ? "EXISTS (SELECT 1 FROM inventory_movements WHERE product_id = $1 AND sumber_data = 'sintetis')"
+      : 'false';
 
     const harvestValues: unknown[] = [params.tanggalMulai, params.tanggalAkhir];
     const harvestSourceClause = params.sumberData
       ? `AND sumber_data = $${harvestValues.push(params.sumberData)}`
       : '';
+    const harvestSyntheticExpr = params.sumberData
+      ? params.sumberData === 'sintetis'
+        ? '(COUNT(*) > 0)'
+        : 'false'
+      : "BOOL_OR(sumber_data = 'sintetis')";
 
     const [txGroupingResult, movementAggResult, harvestAggResult] =
       await Promise.all([
@@ -113,7 +137,8 @@ export class DashboardRepository {
                   COUNT(*)::integer AS tx_count,
                   COALESCE(ROUND(SUM(berat_kg) * 100), 0)::text AS weight_hundredths,
                   COALESCE(SUM(total_rp), 0)::text AS total_rp,
-                  COALESCE(SUM(jumlah_ekor), 0)::text AS fish_count
+                  COALESCE(SUM(jumlah_ekor), 0)::text AS fish_count,
+                  ${txSyntheticExpr} AS has_synthetic
            FROM transactions
            WHERE product_id = $1
              AND status = 'selesai'
@@ -130,7 +155,9 @@ export class DashboardRepository {
              COALESCE(ROUND(SUM(ABS(perubahan_kg)) FILTER (WHERE jenis = 'kematian') * 100), 0)::text AS mortality_weight_hundredths,
              COALESCE(SUM(ABS(perubahan_ekor)) FILTER (WHERE jenis = 'kematian'), 0)::text AS mortality_fish_count,
              COALESCE(ROUND(SUM(perubahan_kg) FILTER (WHERE jenis = 'masuk') * 100), 0)::text AS restocked_weight_hundredths,
-             COALESCE(SUM(perubahan_ekor) FILTER (WHERE jenis = 'masuk'), 0)::text AS restocked_fish_count
+             COALESCE(SUM(perubahan_ekor) FILTER (WHERE jenis = 'masuk'), 0)::text AS restocked_fish_count,
+             ${movSyntheticExpr} AS has_synthetic,
+             ${stockSyntheticExpr} AS stock_has_synthetic
            FROM inventory_movements
            WHERE product_id = $1
              AND jenis IN ('kematian', 'masuk')
@@ -141,7 +168,8 @@ export class DashboardRepository {
         ),
         this.db.query<DbHarvestAggRow>(
           `SELECT COALESCE(ROUND(SUM(berat_kg) * 100), 0)::text AS harvested_weight_hundredths,
-                  COALESCE(SUM(jumlah_ekor), 0)::text AS harvested_fish_count
+                  COALESCE(SUM(jumlah_ekor), 0)::text AS harvested_fish_count,
+                  ${harvestSyntheticExpr} AS has_synthetic
            FROM harvests
            WHERE tanggal_panen >= $1::date
              AND tanggal_panen <= $2::date
@@ -156,9 +184,13 @@ export class DashboardRepository {
     let totalRpBigInt = 0n;
     let totalSoldWeightBigInt = 0n;
     let totalEkor = 0;
+    let txHasSynthetic = false;
 
     for (const row of txGroupingResult.rows) {
       if (row.is_daily_bucket === 0 && row.metode_pengambilan) {
+        if (row.has_synthetic) {
+          txHasSynthetic = true;
+        }
         rincianMetode.push({
           metode_pengambilan: row.metode_pengambilan,
           jumlah: row.tx_count,
@@ -210,6 +242,11 @@ export class DashboardRepository {
           movementRow?.restocked_weight_hundredths ?? '0',
         masuk_ekor: parseSafeInt(movementRow?.restocked_fish_count ?? '0'),
       },
+      mengandung_data_contoh:
+        txHasSynthetic ||
+        Boolean(movementRow?.has_synthetic) ||
+        Boolean(movementRow?.stock_has_synthetic) ||
+        Boolean(harvestRow?.has_synthetic),
     };
   }
 }

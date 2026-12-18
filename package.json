@@ -27,6 +27,7 @@
     "db:migrate:down": "npm run db:migrate:down --workspace @fullstack/api",
     "db:seed:admin": "npm run db:seed:admin --workspace @fullstack/api",
     "db:seed:product": "npm run db:seed:product --workspace @fullstack/api",
+    "db:seed:synthetic": "npm run db:seed:synthetic --workspace @fullstack/api",
     "test:db": "npm run test:db --workspace @fullstack/api"
   },
   "devDependencies": {

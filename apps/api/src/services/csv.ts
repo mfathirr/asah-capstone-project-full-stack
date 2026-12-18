@@ -71,6 +71,8 @@ export function buildCsvDocument(
   return `${UTF8_BOM}${lines.join('\r\n')}\r\n`;
 }
 
+const RESERVED_CSV_HEADERS = new Set(['__proto__', 'prototype', 'constructor']);
+
 /**
  * Parse an RFC 4180 CSV document with header row into trimmed-header records.
  */
@@ -170,6 +172,11 @@ export function parseCsvRecords(content: string): Record<string, string>[] {
     if (!header) {
       throw new Error('CSV tidak valid: nama kolom header tidak boleh kosong.');
     }
+    if (RESERVED_CSV_HEADERS.has(header)) {
+      throw new Error(
+        `CSV tidak valid: nama kolom header terlarang "${header}".`,
+      );
+    }
     if (seenHeaders.has(header)) {
       throw new Error(`CSV tidak valid: header duplikat "${header}".`);
     }
@@ -182,7 +189,7 @@ export function parseCsvRecords(content: string): Record<string, string>[] {
         `CSV tidak valid pada baris ${rowIndex + 2}: jumlah kolom ${cells.length} tidak sesuai header (${headers.length}).`,
       );
     }
-    const record: Record<string, string> = {};
+    const record = Object.create(null) as Record<string, string>;
     for (let idx = 0; idx < headers.length; idx++) {
       record[headers[idx]!] = cells[idx]!;
     }

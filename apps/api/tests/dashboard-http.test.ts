@@ -82,6 +82,7 @@ const sampleSummary: DashboardSummary = {
     masuk_berat_kg: 124.5,
     masuk_ekor: 310,
   },
+  mengandung_data_contoh: false,
 };
 
 const authHeader = { Authorization: 'Bearer valid-token' };

@@ -361,4 +361,24 @@ describe('HarvestsPage', () => {
       }),
     );
   });
+
+  it('shows Data contoh badge and notice only when synthetic harvests are listed', async () => {
+    const first = openHarvestsPage();
+    await screen.findAllByText('Kolam Budidaya 1');
+    expect(screen.queryByText('Data contoh')).not.toBeInTheDocument();
+    first.unmount();
+
+    vi.mocked(fetchHarvests).mockResolvedValue({
+      panen: [{ ...sampleHarvests[0]!, sumber_data: 'sintetis' }],
+      ringkasan: { total_berat_kg: 36.5, total_ekor: 100 },
+      paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+    });
+    openHarvestsPage();
+    expect(
+      await screen.findByText(
+        /Daftar catatan panen di bawah memuat data contoh \(sintetis\)/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Data contoh').length).toBeGreaterThanOrEqual(1);
+  });
 });

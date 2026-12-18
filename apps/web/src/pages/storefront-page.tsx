@@ -18,6 +18,10 @@ import gurameFallback480Avif from '@/assets/gurame-fallback-480.avif';
 import gurameFallback800Avif from '@/assets/gurame-fallback-800.avif';
 import gurameFallback from '@/assets/gurame-fallback.jpg';
 import { CustomerChatWidget } from '@/components/customer-chat-widget';
+import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -215,6 +219,7 @@ function ProductHero({ product }: { product: PublicProduct }) {
           <Badge variant="neutral" className="font-mono">
             ~{formatFishPerKg(product.rata_ikan_per_kg)} ekor/kg
           </Badge>
+          <SyntheticDataBadge sumberData={product.sumber_data} />
         </div>
         <h1
           id="storefront-product-name"
@@ -321,9 +326,11 @@ function OrderCalculator({ product }: { product: PublicProduct }) {
       availableWeightKg: product.saldo_kg,
     });
   }
-  const whatsappUrl = whatsappMessage
-    ? buildWhatsappUrl(product.nomor_whatsapp, whatsappMessage)
-    : null;
+  const isSyntheticProduct = product.sumber_data === 'sintetis';
+  const whatsappUrl =
+    !isSyntheticProduct && whatsappMessage
+      ? buildWhatsappUrl(product.nomor_whatsapp, whatsappMessage)
+      : null;
   const ctaLabel = outOfStock
     ? 'Tanya Ketersediaan Stok via WhatsApp'
     : 'Pesan Sekarang via WhatsApp';
@@ -544,8 +551,9 @@ function OrderCalculator({ product }: { product: PublicProduct }) {
             </Button>
           )}
           <p className="text-center text-[13px] leading-[1.6] text-muted-foreground">
-            Pesanan dikonfirmasi admin lewat WhatsApp. Tidak ada pembayaran di
-            website ini.
+            {isSyntheticProduct
+              ? 'Pemesanan WhatsApp dinonaktifkan sementara selama halaman menggunakan data contoh.'
+              : 'Pesanan dikonfirmasi admin lewat WhatsApp. Tidak ada pembayaran di website ini.'}
           </p>
         </div>
       </form>
@@ -725,6 +733,12 @@ export function StorefrontPage() {
         )}
         {state.status === 'ready' && (
           <>
+            {state.product.sumber_data === 'sintetis' && (
+              <SyntheticDataNotice
+                className="mb-6"
+                description="Informasi harga, stok, dan kontak toko pada halaman ini masih berupa data contoh (sintetis), bukan data asli UMKM."
+              />
+            )}
             <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
               <ProductHero product={state.product} />
               <OrderCalculator

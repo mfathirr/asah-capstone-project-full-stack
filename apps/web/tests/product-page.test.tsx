@@ -253,4 +253,23 @@ describe('AdminLayout & ProductSettingsPage', () => {
       screen.getByText('Pilih tindakan cepat untuk pengelolaan kolam & toko.'),
     ).toBeInTheDocument();
   });
+
+  it('shows Data contoh badge and notice when product sumber_data is sintetis', async () => {
+    const first = openProductPage();
+    await screen.findByRole('heading', { name: 'Produk & toko' });
+    expect(screen.queryByText('Data contoh')).not.toBeInTheDocument();
+    first.unmount();
+
+    vi.mocked(fetchAdminProduct).mockResolvedValue({
+      ...initialProduct,
+      sumber_data: 'sintetis',
+    });
+    openProductPage();
+    expect(await screen.findByText('Data contoh')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Pengaturan produk dan nomor WhatsApp saat ini menggunakan data contoh/i,
+      ),
+    ).toBeInTheDocument();
+  });
 });

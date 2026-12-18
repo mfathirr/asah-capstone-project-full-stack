@@ -29,6 +29,7 @@ export interface RecordMovementResult {
 export interface ListMovementsResult {
   mutasi_stok: InventoryMovement[];
   paginasi: MovementPagination;
+  mengandung_data_contoh: boolean;
 }
 
 export interface InventoryService {

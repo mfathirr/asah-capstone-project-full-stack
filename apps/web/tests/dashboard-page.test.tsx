@@ -124,6 +124,7 @@ const sampleSummary: DashboardSummary = {
     masuk_berat_kg: 124.5,
     masuk_ekor: 310,
   },
+  mengandung_data_contoh: false,
 };
 
 vi.mock('../src/hooks/use-auth', () => ({ useAuth: () => session }));
@@ -492,5 +493,28 @@ describe('DashboardPage (Phase 7 KPI & CSV hub)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
+  });
+
+  it('shows Data contoh badge and notice only when synthetic data is present', async () => {
+    const first = openDashboard();
+    await screen.findByRole('heading', { name: 'Ringkasan usaha' });
+    expect(
+      screen.queryByText(
+        /Sebagian atau seluruh angka pada tampilan ini berasal dari data contoh/i,
+      ),
+    ).not.toBeInTheDocument();
+    first.unmount();
+
+    vi.mocked(fetchDashboardSummary).mockResolvedValue({
+      ...sampleSummary,
+      mengandung_data_contoh: true,
+    });
+    openDashboard();
+    expect(
+      await screen.findByText(
+        /Sebagian atau seluruh angka pada tampilan ini berasal dari data contoh/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Data contoh')).toBeInTheDocument();
   });
 });

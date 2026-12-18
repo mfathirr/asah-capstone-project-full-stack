@@ -30,6 +30,8 @@ cp apps/web/.env.example apps/web/.env
 npm run db:migrate:up
 npm run db:seed:admin
 npm run db:seed:product
+# Optional: load the 3-year synthetic demo dataset (panen, transaksi, mutasi_stok)
+# npm run db:seed:synthetic
 npm run dev
 ```
 
@@ -43,23 +45,24 @@ Both development servers stop together on `Ctrl+C`. Use `npm ci` for reproducibl
 
 Run from the repository root:
 
-| Command                                       | Purpose                                                       |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                                 | Start both API and web apps with hot reload                   |
-| `npm run dev:api`                             | Start only `@fullstack/api`                                   |
-| `npm run dev:web`                             | Start only `@fullstack/web`                                   |
-| `npm run build`                               | Type-check and build both workspaces                          |
-| `npm run lint`                                | Run ESLint with zero-warning enforcement                      |
-| `npm run typecheck`                           | Type-check source, tests, and config across workspaces        |
-| `npm test`                                    | Run unit, HTTP, and component test suites once                |
-| `npm run test:db`                             | Run PostgreSQL integration tests in isolated test schemas     |
-| `npm run format`                              | Format files with Prettier and sort Tailwind classes          |
-| `npm run format:check`                        | Verify formatting without modifying files                     |
-| `npm run check`                               | Run `format:check`, `lint`, `typecheck`, `test`, and `build`  |
-| `npm run db:migrate:create -- migration-name` | Create a new TypeScript database migration                    |
-| `npm run db:migrate:up`                       | Apply pending migrations to `DATABASE_URL`                    |
-| `npm run db:migrate:down`                     | Roll back the latest migration (removes affected tables/data) |
-| `npm run db:seed:admin`                       | Idempotently create the configured initial admin user         |
-| `npm run db:seed:product`                     | Idempotently seed the default `'gurame-segar'` product record |
+| Command                                       | Purpose                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                 | Start both API and web apps with hot reload                                                                             |
+| `npm run dev:api`                             | Start only `@fullstack/api`                                                                                             |
+| `npm run dev:web`                             | Start only `@fullstack/web`                                                                                             |
+| `npm run build`                               | Type-check and build both workspaces                                                                                    |
+| `npm run lint`                                | Run ESLint with zero-warning enforcement                                                                                |
+| `npm run typecheck`                           | Type-check source, tests, and config across workspaces                                                                  |
+| `npm test`                                    | Run unit, HTTP, and component test suites once                                                                          |
+| `npm run test:db`                             | Run PostgreSQL integration tests in isolated test schemas                                                               |
+| `npm run format`                              | Format files with Prettier and sort Tailwind classes                                                                    |
+| `npm run format:check`                        | Verify formatting without modifying files                                                                               |
+| `npm run check`                               | Run `format:check`, `lint`, `typecheck`, `test`, and `build`                                                            |
+| `npm run db:migrate:create -- migration-name` | Create a new TypeScript database migration                                                                              |
+| `npm run db:migrate:up`                       | Apply pending migrations to `DATABASE_URL`                                                                              |
+| `npm run db:migrate:down`                     | Roll back the latest migration (removes affected tables/data)                                                           |
+| `npm run db:seed:admin`                       | Idempotently create the configured initial admin user                                                                   |
+| `npm run db:seed:product`                     | Idempotently seed the default `'gurame-segar'` product record                                                           |
+| `npm run db:seed:synthetic`                   | Idempotently seed the synthetic demo dataset (`data/sintetis/*.csv`); supports `-- --reset` and `-- --force-production` |
 
 For deeper architecture rules, environment configuration, independent production builds, and engineering conventions, continue to [docs/onboarding.md](docs/onboarding.md).

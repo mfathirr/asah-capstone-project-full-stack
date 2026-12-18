@@ -19,6 +19,8 @@ services:
         value: '1'
       - key: AUTO_SEED_PRODUCT
         value: 'true'
+      - key: AUTO_SEED_SYNTHETIC
+        value: 'false'
       - key: CLIENT_ORIGIN
         sync: false
       - key: ADMIN_ORIGIN

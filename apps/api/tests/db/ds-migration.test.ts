@@ -115,6 +115,7 @@ describe('PostgreSQL DS column alignment migration (in-place upgrade & drop anal
       '1795132800008_ds_column_alignment',
       '1795132800009_drop_analysis_tables',
       '1795132800010_chat_messages',
+      '1795132800011_sumber_data_indexes',
     ]);
 
     const counts = await pool.query<{

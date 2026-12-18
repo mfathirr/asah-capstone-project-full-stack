@@ -65,6 +65,7 @@ interface DbMovementRow {
 
 interface DbMovementAggregateRow {
   total: number;
+  has_synthetic: boolean | null;
 }
 
 function mapMovement(row: DbMovementRow): InventoryMovement {
@@ -275,16 +276,24 @@ export class InventoryRepository {
   ): Promise<{
     mutasi_stok: InventoryMovement[];
     paginasi: MovementPagination;
+    mengandung_data_contoh: boolean;
   }> {
     const { whereClause, values } = buildMovementWhereClause(productId, query);
+    const syntheticExpr = query.sumber_data
+      ? query.sumber_data === 'sintetis'
+        ? '(COUNT(*) > 0)'
+        : 'false'
+      : "BOOL_OR(m.sumber_data = 'sintetis')";
     const aggResult = await this.db.query<DbMovementAggregateRow>(
-      `SELECT COUNT(*)::integer AS total
+      `SELECT COUNT(*)::integer AS total,
+              ${syntheticExpr} AS has_synthetic
        FROM inventory_movements m
        WHERE ${whereClause}`,
       values,
     );
 
     const total = aggResult.rows[0]?.total ?? 0;
+    const mengandungDataContoh = Boolean(aggResult.rows[0]?.has_synthetic);
     assertUnpaginatedLimit(query.semua, total);
     const bounds = computePaginationBounds(total, query);
 
@@ -297,6 +306,7 @@ export class InventoryRepository {
           total: 0,
           total_halaman: bounds.totalHalaman,
         },
+        mengandung_data_contoh: false,
       };
     }
 
@@ -335,6 +345,7 @@ export class InventoryRepository {
         total,
         total_halaman: bounds.totalHalaman,
       },
+      mengandung_data_contoh: mengandungDataContoh,
     };
   }
 }

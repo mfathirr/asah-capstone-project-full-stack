@@ -585,4 +585,49 @@ describe('TransactionsPage', () => {
       }),
     );
   });
+
+  it('shows Data contoh badge and notice only when synthetic transactions are listed', async () => {
+    const first = openTransactionsPage();
+    await screen.findAllByText('Budi Santoso');
+    expect(screen.queryByText('Data contoh')).not.toBeInTheDocument();
+    first.unmount();
+
+    vi.mocked(fetchTransactions).mockResolvedValue({
+      transaksi: [{ ...completedTx, sumber_data: 'sintetis' }],
+      ringkasan: {
+        jumlah_selesai: 1,
+        total_rp: completedTx.total_rp,
+        total_berat_kg: completedTx.berat_kg,
+        total_ekor: completedTx.jumlah_ekor,
+      },
+      paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+    });
+    openTransactionsPage();
+    expect(
+      await screen.findByText(
+        /Daftar transaksi di bawah memuat data contoh \(sintetis\)/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Data contoh').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('shows synthetic notice when server reports mengandung_data_contoh across pages even if current page rows are sistem', async () => {
+    vi.mocked(fetchTransactions).mockResolvedValue({
+      transaksi: [completedTx],
+      ringkasan: {
+        jumlah_selesai: 2,
+        total_rp: completedTx.total_rp * 2,
+        total_berat_kg: completedTx.berat_kg * 2,
+        total_ekor: completedTx.jumlah_ekor * 2,
+      },
+      paginasi: { halaman: 1, batas: 20, total: 25, total_halaman: 2 },
+      mengandung_data_contoh: true,
+    });
+    openTransactionsPage();
+    expect(
+      await screen.findByText(
+        /Daftar transaksi di bawah memuat data contoh \(sintetis\)/i,
+      ),
+    ).toBeInTheDocument();
+  });
 });

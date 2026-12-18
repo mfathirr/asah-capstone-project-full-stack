@@ -92,6 +92,7 @@ interface DbTransactionAggregateRow {
   total_rp: string;
   total_weight_hundredths: string;
   total_fish_count: string;
+  has_synthetic: boolean | null;
 }
 
 function mapTransaction(row: DbTransactionRow): TransactionRecord {
@@ -330,14 +331,21 @@ export class TransactionRepository {
     transaksi: TransactionRecord[];
     ringkasan: TransactionSummary;
     paginasi: TransactionPagination;
+    mengandung_data_contoh: boolean;
   }> {
     const { whereClause, values } = buildTransactionWhereClause(query);
+    const syntheticExpr = query.sumber_data
+      ? query.sumber_data === 'sintetis'
+        ? '(COUNT(*) > 0)'
+        : 'false'
+      : "BOOL_OR(t.sumber_data = 'sintetis')";
     const aggResult = await this.db.query<DbTransactionAggregateRow>(
       `SELECT COUNT(*)::integer AS total,
               COUNT(*) FILTER (WHERE t.status = 'selesai')::integer AS jumlah_selesai,
               COALESCE(SUM(t.total_rp) FILTER (WHERE t.status = 'selesai'), 0)::text AS total_rp,
               COALESCE(ROUND(SUM(t.berat_kg) FILTER (WHERE t.status = 'selesai') * 100), 0)::text AS total_weight_hundredths,
-              COALESCE(SUM(t.jumlah_ekor) FILTER (WHERE t.status = 'selesai'), 0)::text AS total_fish_count
+              COALESCE(SUM(t.jumlah_ekor) FILTER (WHERE t.status = 'selesai'), 0)::text AS total_fish_count,
+              ${syntheticExpr} AS has_synthetic
        FROM transactions t
        ${whereClause}`,
       values,
@@ -345,6 +353,7 @@ export class TransactionRepository {
 
     const aggRow = aggResult.rows[0];
     const total = aggRow?.total ?? 0;
+    const mengandungDataContoh = Boolean(aggRow?.has_synthetic);
     assertUnpaginatedLimit(query.semua, total);
 
     const totalRp = parseSafeWhole(aggRow?.total_rp ?? '0');
@@ -369,6 +378,7 @@ export class TransactionRepository {
           total: 0,
           total_halaman: bounds.totalHalaman,
         },
+        mengandung_data_contoh: false,
       };
     }
 
@@ -423,6 +433,7 @@ export class TransactionRepository {
         total,
         total_halaman: bounds.totalHalaman,
       },
+      mengandung_data_contoh: mengandungDataContoh,
     };
   }
 }

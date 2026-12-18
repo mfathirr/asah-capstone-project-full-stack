@@ -26,6 +26,10 @@ import {
   InventoryDialog,
   type HarvestRestockContext,
 } from '@/components/inventory-dialog';
+import {
+  SyntheticDataBadge,
+  SyntheticDataNotice,
+} from '@/components/synthetic-data-indicator';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -82,6 +86,9 @@ export function InventoryPage() {
   const [page, setPage] = useState(1);
 
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
+  const [serverHasSynthetic, setServerHasSynthetic] = useState<boolean | null>(
+    null,
+  );
   const [pagination, setPagination] = useState<MovementPagination>({
     halaman: 1,
     batas: PAGE_LIMIT,
@@ -227,6 +234,7 @@ export function InventoryPage() {
       (data) => {
         if (controller.signal.aborted) return;
         setMovements(data.mutasi_stok);
+        setServerHasSynthetic(data.mengandung_data_contoh ?? null);
         setPagination(data.paginasi);
         const effectiveKey = JSON.stringify({
           productId,
@@ -256,6 +264,12 @@ export function InventoryPage() {
   }, [dateFrom, dateTo, page, productId, queryKey, reasonFilter, refreshTick]);
 
   const ledgerLoading = Boolean(productId) && resolvedQueryKey !== queryKey;
+  const hasSyntheticMovements = useMemo(
+    () =>
+      serverHasSynthetic ??
+      movements.some((movement) => movement.sumber_data === 'sintetis'),
+    [movements, serverHasSynthetic],
+  );
 
   const actualAverage = useMemo(() => {
     if (!product) return null;
@@ -521,6 +535,10 @@ export function InventoryPage() {
           </Card>
         ) : (
           <>
+            {hasSyntheticMovements && (
+              <SyntheticDataNotice description="Riwayat mutasi stok di bawah memuat data contoh (sintetis), bukan catatan asli UMKM." />
+            )}
+
             <div
               tabIndex={0}
               role="region"
@@ -565,7 +583,12 @@ export function InventoryPage() {
                     return (
                       <tr key={movement.id}>
                         <td className="px-4 py-5 font-mono whitespace-nowrap">
-                          {movement.id_mutasi}
+                          <div className="grid gap-1">
+                            <span>{movement.id_mutasi}</span>
+                            <SyntheticDataBadge
+                              sumberData={movement.sumber_data}
+                            />
+                          </div>
                         </td>
                         <td className="px-4 py-5 font-mono whitespace-nowrap">
                           {formatMovementTimestamp(movement.waktu)}
@@ -614,14 +637,17 @@ export function InventoryPage() {
                     key={movement.id}
                     className="grid gap-2 rounded-[var(--radius-control)] border border-border bg-card p-4"
                   >
-                    <p className="text-sm font-medium [overflow-wrap:anywhere] text-foreground">
-                      <span className="font-mono">{movement.id_mutasi}</span> •{' '}
-                      {meta.label}
-                      {movement.id_referensi
-                        ? ` (${movement.id_referensi})`
-                        : ''}
-                      {movement.keterangan ? ` • ${movement.keterangan}` : ''}
-                    </p>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p className="text-sm font-medium [overflow-wrap:anywhere] text-foreground">
+                        <span className="font-mono">{movement.id_mutasi}</span>{' '}
+                        • {meta.label}
+                        {movement.id_referensi
+                          ? ` (${movement.id_referensi})`
+                          : ''}
+                        {movement.keterangan ? ` • ${movement.keterangan}` : ''}
+                      </p>
+                      <SyntheticDataBadge sumberData={movement.sumber_data} />
+                    </div>
                     <p className="font-mono text-[13px] text-foreground">
                       {formatSignedKg(movement.perubahan_kg)} •{' '}
                       {formatSignedFish(movement.perubahan_ekor)}
