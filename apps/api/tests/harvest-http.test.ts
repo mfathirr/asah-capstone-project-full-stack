@@ -71,6 +71,7 @@ function setup(
         total_ekor: 100,
       },
       paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+      mengandung_data_contoh: false,
     }),
     updateHarvest: vi.fn().mockResolvedValue({
       panen: { ...sampleHarvest, kolam: 'Kolam Budidaya 2' },

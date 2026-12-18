@@ -132,13 +132,20 @@ describe('PostgreSQL transaction integration', () => {
       ),
     ).rejects.toMatchObject({ code: '23505' });
 
-    // Down/up of 009, 008, 007 & 006 succeeds cleanly while transactions exist, then 005 transactions down refuses
-    await migrate(pool, 'down', schema);
-    await migrate(pool, 'down', schema);
-    await migrate(pool, 'down', schema);
-    await migrate(pool, 'down', schema);
-    await expect(migrate(pool, 'down', schema)).rejects.toThrow();
-    await migrate(pool, 'up', schema);
+    // Down/up of 011..006 succeeds cleanly while transactions exist, then 005 transactions down refuses
+    try {
+      await migrate(pool, 'down', schema);
+      await migrate(pool, 'down', schema);
+      await migrate(pool, 'down', schema);
+      await migrate(pool, 'down', schema);
+      await migrate(pool, 'down', schema);
+      await migrate(pool, 'down', schema);
+      await expect(migrate(pool, 'down', schema)).rejects.toThrow(
+        /Cannot roll back transactions migration/,
+      );
+    } finally {
+      await migrate(pool, 'up', schema);
+    }
   });
 
   it('creates a sale atomically, computes server total_rp, and logs terjual movement with id_referensi', async () => {

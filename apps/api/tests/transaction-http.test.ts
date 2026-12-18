@@ -125,6 +125,7 @@ function setup(
         total_ekor: 7,
       },
       paginasi: { halaman: 1, batas: 20, total: 1, total_halaman: 1 },
+      mengandung_data_contoh: false,
     }),
     voidTransaction: vi.fn().mockResolvedValue({
       transaksi: {

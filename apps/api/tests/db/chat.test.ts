@@ -44,13 +44,18 @@ afterAll(async () => {
 
 describe('PostgreSQL chat history', () => {
   it('rolls the chat_messages migration down and up cleanly', async () => {
-    const down = await migrate(pool, 'down', schema);
-    expect(down.map((migration) => migration.name)).toEqual([
+    const downIndex = await migrate(pool, 'down', schema);
+    expect(downIndex.map((migration) => migration.name)).toEqual([
+      '1795132800011_sumber_data_indexes',
+    ]);
+    const downChat = await migrate(pool, 'down', schema);
+    expect(downChat.map((migration) => migration.name)).toEqual([
       '1795132800010_chat_messages',
     ]);
     const up = await migrate(pool, 'up', schema);
     expect(up.map((migration) => migration.name)).toEqual([
       '1795132800010_chat_messages',
+      '1795132800011_sumber_data_indexes',
     ]);
   });
 
