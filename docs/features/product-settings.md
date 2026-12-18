@@ -107,7 +107,7 @@ Returns `200` with `{ data: { produk, message: "Pengaturan produk dan toko berha
 
 ## Frontend UI (`/dashboard/product`)
 
-`ProductSettingsPage` (`apps/web/src/pages/product-settings-page.tsx`) is lazy-loaded inside `AdminLayout` and consumes `useAdminProduct()` so saving immediately updates the header's live stock/product state without an extra round-trip:
+`ProductSettingsPage` (`apps/web/src/pages/product-settings-page.tsx`) is lazy-loaded inside `AdminLayout` and consumes `useAdminProduct()` so saving immediately updates the header's live stock/product state without an extra round-trip. When `product.sumber_data === 'sintetis'`, the header shows a `Data contoh` badge (`SyntheticDataBadge`) and a `SyntheticDataNotice` banner reminding the admin to save real store settings and WhatsApp contact details:
 
 - **Two-column desktop / stacked mobile layout:**
   - **Left column (editable cards):**

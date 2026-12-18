@@ -4,12 +4,12 @@ The public storefront turns `/` into the customer-facing Gurame page: customers 
 
 ## Key files
 
-| Workspace        | Files                                                                                                                                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@fullstack/web` | `src/pages/storefront-page.tsx`, `src/hooks/use-public-product.ts`, `src/api/product.ts` (`fetchPublicProduct`), `src/lib/storefront.ts`, `src/lib/seo.ts`, `src/lib/seo-content.ts`, `src/lib/format.ts`, `src/app.tsx`, `public/og-gurame.jpg`, `public/favicon.svg` |
-| `@fullstack/api` | `src/services/seo.service.ts`, `src/controllers/seo.controller.ts`, `src/routes/seo.ts` (server-enhanced HTML injection + `robots.txt`, `sitemap.xml`, `llms.txt`)                                                                                                     |
-| Deploy           | `vercel.json`, `render.yaml`, `deploy/api/Dockerfile`, `deploy/api/start.sh`, `apps/web/public/robots-disallow.txt`                                                                                                                                                    |
-| Tests            | `apps/web/tests/storefront-page.test.tsx`, `apps/web/tests/status-page.test.tsx` (`/status` route), `apps/api/tests/seo-http.test.ts`                                                                                                                                  |
+| Workspace        | Files                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fullstack/web` | `src/pages/storefront-page.tsx`, `src/components/synthetic-data-indicator.tsx`, `src/hooks/use-public-product.ts`, `src/api/product.ts` (`fetchPublicProduct`), `src/lib/storefront.ts`, `src/lib/seo.ts`, `src/lib/seo-content.ts`, `src/lib/format.ts`, `src/app.tsx`, `public/og-gurame.jpg`, `public/favicon.svg` |
+| `@fullstack/api` | `src/services/seo.service.ts`, `src/controllers/seo.controller.ts`, `src/routes/seo.ts` (server-enhanced HTML injection + `robots.txt`, `sitemap.xml`, `llms.txt`)                                                                                                                                                    |
+| Deploy           | `vercel.json`, `render.yaml`, `deploy/api/Dockerfile`, `deploy/api/start.sh`, `apps/web/public/robots-disallow.txt`                                                                                                                                                                                                   |
+| Tests            | `apps/web/tests/storefront-page.test.tsx`, `apps/web/tests/status-page.test.tsx` (`/status` route), `apps/api/tests/seo-http.test.ts`                                                                                                                                                                                 |
 
 ---
 
@@ -39,7 +39,8 @@ Brand link (`Usaha Gurame`, back to `/`) and `ThemeToggle`.
 ### Freshness & trust hero (`ProductHero`)
 
 - Product photo from `url_foto`, falling back to the bundled `gurame-fallback.jpg` when `url_foto` is `null` or fails to load (`onError`, remembered per URL).
-- Stock badge: `Stok tersedia: X,XX kg` (`masuk`) or `Stok sedang kosong` (`neutral`), plus an average size badge `~X ekor/kg` from `rata_ikan_per_kg`.
+- Stock badge: `Stok tersedia: X,XX kg` (`masuk`) or `Stok sedang kosong` (`neutral`), plus an average size badge `~X ekor/kg` from `rata_ikan_per_kg` and a `Data contoh` badge (`SyntheticDataBadge`) when `product.sumber_data === 'sintetis'`.
+- When `product.sumber_data === 'sintetis'`, `StorefrontPage` displays a top-level `SyntheticDataNotice` banner explaining that price, stock, and contact information are demo data, and `OrderCalculator` disables the live `wa.me` CTA so visitors cannot message the placeholder phone number (`6281234567890`).
 - Product name (`<h1>`), `Rp X/kg` price in `JetBrains Mono`, and the description (`whitespace-pre-line`).
 - A 3-step **Cara pesan** explainer: hitung estimasi → kirim pesan WhatsApp → ditimbang & dikonfirmasi.
 

@@ -47,6 +47,8 @@ Then initialize the database and start both apps:
 npm run db:migrate:up
 npm run db:seed:admin
 npm run db:seed:product
+# Optional: seed the 3-year synthetic demo dataset (use `-- --reset` to wipe & re-seed locally)
+# npm run db:seed:synthetic
 
 # 4. Start API (port 3000) and Web (port 5173)
 npm run dev
@@ -76,7 +78,7 @@ apps/
       middleware/             error-handler, rate-limit, admin-auth (Bearer JWT / DS_API_KEY + CSRF), and admin-router (createAdminRouter)
       repositories/           Parameterized SQL queries, shared pagination/timestamp utils (repository-utils.ts), cursor export streams, and DB-to-domain mappers
       routes/                 Express routers mounted under /api/v1
-      scripts/                Explicit CLI entry points (migrate, seed-admin, seed-product)
+      scripts/                Explicit CLI entry points (bootstrap, migrate, seed-admin, seed-product, seed-synthetic)
       services/               Business rules, Argon2id hashing, JOSE JWTs, SMTP, CSV parsing/escaping/streaming (csv.ts), seeders
       validation/             Reusable Joi request schemas, field normalizers, domain constants, and shared validators (common.ts)
       app.ts                  Express app factory without binding a port (CORS + X-Content-Type-Options: nosniff; used by Supertest)
@@ -86,7 +88,7 @@ apps/
     src/
       api/                    Axios clients (apiClient, authTransport), shared error.ts, product, inventory, harvest, transaction, dashboard, exports, developer
       assets/                 Bundled fallback & hero images (gurame-fallback.jpg, pond-hero.jpg)
-      components/             AuthGuard, AdminLayout, CsvExportMenu, DashboardCharts, DateRangePopover, HarvestDialogs, InventoryDialog, TransactionForm, TransactionDialogs, developer/, ThemeToggle, ui/
+      components/             AuthGuard, AdminLayout, CsvExportMenu, DashboardCharts, DateRangePopover, HarvestDialogs, InventoryDialog, SyntheticDataIndicator, TransactionForm, TransactionDialogs, developer/, ThemeToggle, ui/
       hooks/                  Session, health, public product, AdminProductContext, useCsvExport, and usePopover hooks
       lib/                    Rupiah/kg/decimal/date/WhatsApp formatters, validators, app-mode hostname resolver, color-scheme store, class merge
       pages/                  Route-level screens (Storefront, Status, Auth, Dashboard, ProductSettings, Inventory, Harvests, Transactions, Developer)
