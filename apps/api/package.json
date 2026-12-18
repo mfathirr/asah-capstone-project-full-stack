@@ -18,6 +18,7 @@
     "db:migrate:down": "tsx src/scripts/migrate.ts down",
     "db:seed:admin": "tsx src/scripts/seed-admin.ts",
     "db:seed:product": "tsx src/scripts/seed-product.ts",
+    "db:seed:synthetic": "tsx src/scripts/seed-synthetic.ts",
     "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
