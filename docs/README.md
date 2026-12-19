@@ -31,6 +31,7 @@ Follow the reading order that matches your goal:
 1. **[Product knowledge](product/product-knowledge.md)** — Confirmed user roles, customer estimation flow, and operational rules.
 2. **[Development phases](product/development-phases.md)** — Fullstack roadmap, PostgreSQL blueprint, Bahasa Indonesia WhatsApp templates, and 5-minute demo script.
 3. **[Technical debt](tech-debt.md)** — Audit of UI surfaces beyond the current Wonder Design artboards plus tracked backend/infrastructure debt.
+4. **[Testing & verification results](testing-results.md)** — Latest automated test run summary across API unit/HTTP, PostgreSQL integration, web component suites, and static checks.
 
 ---
 
@@ -43,6 +44,7 @@ docs/
   deployment.md                      Free-tier Vercel, Render, and Neon deployment guide
   script-presentasi.md               9-minute capstone presentation & live demo script (Tim A26-CS181)
   tech-debt.md                       Wonder Design UI coverage gaps & backend/infrastructure backlog
+  testing-results.md                 Automated test run results & static quality verification report
   product/
     product-knowledge.md             Confirmed business rules and domain definitions
     development-phases.md            Vertical roadmap (Phases 0–7 + DS alignment), schema blueprint, and demo script
